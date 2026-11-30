@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/forbiddenlink/time-slip-search/compare/v1.1.5...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* **seo:** add crawlable per-date pages and date sitemap entries ([#158](https://github.com/forbiddenlink/time-slip-search/issues/158)) ([e60ac2e](https://github.com/forbiddenlink/time-slip-search/commit/e60ac2e7e26b5e191db5b7d81dc2c19aca3f5b9e))
+
+
+### Bug Fixes
+
+* only name sections the date page renders in its description ([#160](https://github.com/forbiddenlink/time-slip-search/issues/160)) ([b9a0649](https://github.com/forbiddenlink/time-slip-search/commit/b9a06490f0294ee7381779b054b30098260ee898))
+
 ## [1.1.5](https://github.com/forbiddenlink/time-slip-search/compare/v1.1.4...v1.1.5) (2026-11-27)
 
 
