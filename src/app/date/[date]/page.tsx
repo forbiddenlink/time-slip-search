@@ -40,6 +40,20 @@ const loadDay = cache(async (slug: string): Promise<{ parts: DateParts; results:
   return { parts, results }
 })
 
+function hasPrices(results: SearchResults): boolean {
+  const price = results.prices[0]
+  return Boolean(price && (price.gas_price_gallon || price.minimum_wage || price.movie_ticket_price))
+}
+
+function metaFacts(results: SearchResults) {
+  return {
+    topSong: songLabel(results),
+    topMovie: results.movies[0]?.title,
+    hasPrices: hasPrices(results),
+    hasEvents: results.events.length > 0,
+  }
+}
+
 function songLabel(results: SearchResults): string | undefined {
   const top = results.songs[0]
   return top ? `${top.song_title} by ${top.artist}` : undefined
@@ -51,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!day) return {}
   const { parts, results } = day
   const topMovie = results.movies[0]?.title
-  const { title, description } = buildDateMetadataText(parts, { topSong: songLabel(results), topMovie })
+  const { title, description } = buildDateMetadataText(parts, metaFacts(results))
   const url = `${siteUrl}/date/${date}`
 
   const og = new URLSearchParams({ date: formatShortDate(parts) })
@@ -87,7 +101,7 @@ export default async function DatePage({ params }: PageProps) {
   const { prev, next } = adjacentSlugs(date)
   const longDate = formatLongDate(parts)
   const shortDate = formatShortDate(parts)
-  const { description } = buildDateMetadataText(parts, { topSong: songLabel(results), topMovie: results.movies[0]?.title })
+  const { description } = buildDateMetadataText(parts, metaFacts(results))
   const url = `${siteUrl}/date/${date}`
   const price = results.prices[0]
 
@@ -168,7 +182,7 @@ export default async function DatePage({ params }: PageProps) {
             </section>
           )}
 
-          {price && (price.gas_price_gallon || price.minimum_wage || price.movie_ticket_price) && (
+          {price && hasPrices(results) && (
             <section className="mt-8" aria-labelledby="prices-heading">
               <h2 id="prices-heading" className="font-display text-2xl italic">What things cost</h2>
               <ul className="mt-3 space-y-1 font-body text-lg">

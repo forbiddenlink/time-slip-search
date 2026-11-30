@@ -142,6 +142,23 @@ describe('buildDateMetadataText', () => {
     expect(t.description).toContain('January 1, 1958')
     expect(t.description).not.toMatch(/undefined|null/)
   })
+  it('does not mention prices or events when those sections are empty', () => {
+    const t = buildDateMetadataText({ year: 1985, month: 7, day: 13 }, { topSong: 'Sussudio by Phil Collins', topMovie: 'Back to the Future' })
+    expect(t.description).not.toMatch(/price|event/i)
+    const none = buildDateMetadataText({ year: 1985, month: 7, day: 13 }, {})
+    expect(none.description).not.toMatch(/price|event/i)
+  })
+  it('names only the prices and events sections that are present', () => {
+    const base = { topSong: 'Sussudio by Phil Collins', topMovie: 'Back to the Future' }
+    const p = buildDateMetadataText({ year: 1985, month: 7, day: 13 }, { ...base, hasPrices: true })
+    expect(p.description).toMatch(/prices/)
+    expect(p.description).not.toMatch(/event/)
+    const e = buildDateMetadataText({ year: 1985, month: 7, day: 13 }, { ...base, hasEvents: true })
+    expect(e.description).toMatch(/events/)
+    expect(e.description).not.toMatch(/price/)
+    const both = buildDateMetadataText({ year: 1985, month: 7, day: 13 }, { ...base, hasPrices: true, hasEvents: true })
+    expect(both.description).toContain('prices and events')
+  })
   it('keeps the description short enough for a search snippet and free of em dashes', () => {
     const t = buildDateMetadataText(
       { year: 1985, month: 7, day: 13 },

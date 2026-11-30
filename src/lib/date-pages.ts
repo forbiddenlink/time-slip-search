@@ -113,19 +113,39 @@ function truncate(text: string, max: number): string {
   return `${text.slice(0, max - 3).trimEnd()}...`
 }
 
-/** Unique title and meta description built from the date and its real data. */
+function joinList(items: string[]): string {
+  if (items.length <= 1) return items.join('')
+  if (items.length === 2) return `${items[0]} and ${items[1]}`
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+/**
+ * Unique title and meta description built from the date and its real data.
+ * hasPrices and hasEvents must match whether the page renders those sections; the description
+ * only names sections that are present.
+ */
 export function buildDateMetadataText(
   parts: DateParts,
-  facts: { topSong?: string; topMovie?: string }
+  facts: { topSong?: string; topMovie?: string; hasPrices?: boolean; hasEvents?: boolean }
 ): { title: string; description: string } {
   const date = formatShortDate(parts)
   const bits: string[] = []
   if (facts.topSong) bits.push(`the #1 song was ${facts.topSong}`)
   if (facts.topMovie) bits.push(`a top film was ${facts.topMovie}`)
+  const extras: string[] = []
+  if (facts.hasPrices) extras.push('prices')
+  if (facts.hasEvents) extras.push('events')
   const lead = `What happened on ${date}?`
-  const description = bits.length
-    ? `${lead} ${bits.join(' and ').replace(/^t/, 'T')}. Plus prices and events from that week.`
-    : `${lead} The music, movies, prices and events from that week.`
+  let description: string
+  if (bits.length) {
+    const tail = extras.length ? ` Plus ${joinList(extras)} from that week.` : ''
+    description = `${lead} ${bits.join(' and ').replace(/^t/, 'T')}.${tail}`
+  } else {
+    const sections = [...(facts.topSong ? ['music'] : []), ...(facts.topMovie ? ['movies'] : []), ...extras]
+    description = sections.length
+      ? `${lead} The ${joinList(sections)} from that week.`
+      : `${lead} A look back at that week.`
+  }
   return {
     title: `What Happened on ${date}`,
     description: truncate(description, 160),
