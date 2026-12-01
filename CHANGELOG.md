@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.1...v1.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** raise glob override floors to 14.0.6 ([#168](https://github.com/forbiddenlink/time-slip-search/issues/168)) ([6e83b34](https://github.com/forbiddenlink/time-slip-search/commit/6e83b34b5873439193f3393b234798e403ce8b7d))
+
 ## [1.2.1](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.0...v1.2.1) (2026-12-01)
 
 
