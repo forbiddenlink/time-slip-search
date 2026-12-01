@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.0...v1.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update non-major (automerge) ([#162](https://github.com/forbiddenlink/time-slip-search/issues/162)) ([5a26d20](https://github.com/forbiddenlink/time-slip-search/commit/5a26d200e48b37f64e22c9f632723878639b209a))
+* **seo:** stop marking date pages as schema.org Events ([#167](https://github.com/forbiddenlink/time-slip-search/issues/167)) ([fce046b](https://github.com/forbiddenlink/time-slip-search/commit/fce046b256d7171456b3cd2d9267a5e536874280))
+
 ## [1.2.0](https://github.com/forbiddenlink/time-slip-search/compare/v1.1.5...v1.2.0) (2026-11-30)
 
 
