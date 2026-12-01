@@ -22,7 +22,7 @@
   "dependencies": {
     "@langfuse/otel": "6.1.1",
     "@langfuse/tracing": "6.1.1",
-    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/api": "1.10.0",
     "@opentelemetry/sdk-trace-node": "2.12.0",
     "@sentry/nextjs": "^10.72.0",
     "@t3-oss/env-nextjs": "^0.13.11",
