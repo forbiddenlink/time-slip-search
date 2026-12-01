@@ -116,7 +116,7 @@ export default async function DatePage({ params }: PageProps) {
         description,
         inLanguage: 'en',
         isPartOf: { '@type': 'WebSite', name: 'TimeSlipSearch', url: siteUrl },
-        about: { '@type': 'Event', name: shortDate, startDate: date, endDate: date },
+        temporalCoverage: date,
         ...(results.songs.length > 0
           ? {
               mainEntity: {
