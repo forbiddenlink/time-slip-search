@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.2...v1.3.0) (2026-12-02)
+
+
+### Features
+
+* add llms.txt so AI assistants can cite the site ([#170](https://github.com/forbiddenlink/time-slip-search/issues/170)) ([8c11eaf](https://github.com/forbiddenlink/time-slip-search/commit/8c11eaf9996079cad94f870c7d437416cdc316ff))
+
 ## [1.2.2](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.1...v1.2.2) (2026-12-01)
 
 
