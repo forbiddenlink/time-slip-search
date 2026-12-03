@@ -7,6 +7,7 @@ import { headers } from 'next/headers'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'Review the TimeSlipSearch privacy policy, including data collection, analytics usage, retention, legal rights, and how to request deletion.',
+  alternates: { canonical: '/privacy-policy' },
 }
 
 export default async function PrivacyPolicyPage() {

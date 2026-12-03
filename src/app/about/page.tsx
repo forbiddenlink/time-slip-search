@@ -8,6 +8,7 @@ import { headers } from 'next/headers'
 export const metadata: Metadata = {
   title: 'About TimeSlipSearch Cultural Time Machine',
   description: 'Learn how TimeSlipSearch works, where the data comes from, and how this date-based history engine helps people explore culture and context.',
+  alternates: { canonical: '/about' },
 }
 
 export default async function AboutPage() {

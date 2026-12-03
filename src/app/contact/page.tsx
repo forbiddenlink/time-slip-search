@@ -7,6 +7,7 @@ import { headers } from 'next/headers'
 export const metadata: Metadata = {
   title: 'Contact Support',
   description: 'Contact TimeSlipSearch for support, bug reports, partnership requests, and historical data corrections, including response expectations and security reporting.',
+  alternates: { canonical: '/contact' },
 }
 
 export default async function ContactPage() {
