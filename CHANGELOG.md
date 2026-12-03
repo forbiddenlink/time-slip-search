@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.1...v1.3.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **date:** tell an Algolia outage apart from a date with no records ([#175](https://github.com/forbiddenlink/time-slip-search/issues/175)) ([776e3fe](https://github.com/forbiddenlink/time-slip-search/commit/776e3fedb4b29856c3b5e56547885adc7281de30))
+
 ## [1.3.1](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.0...v1.3.1) (2026-12-03)
 
 
