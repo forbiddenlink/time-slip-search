@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.0...v1.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **seo:** give about, contact and privacy-policy their own canonical ([#172](https://github.com/forbiddenlink/time-slip-search/issues/172)) ([1f4f48f](https://github.com/forbiddenlink/time-slip-search/commit/1f4f48f174730a1ebbf80e015265d2e3cc15f63f))
+
 ## [1.3.0](https://github.com/forbiddenlink/time-slip-search/compare/v1.2.2...v1.3.0) (2026-12-02)
 
 
