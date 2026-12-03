@@ -4,7 +4,7 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 const mockSearch = jest.fn<(args: { requests: Array<Record<string, unknown>> }) => Promise<unknown>>()
 jest.mock('algoliasearch', () => ({ algoliasearch: () => ({ search: mockSearch }) }))
 
-import { searchAllIndices, dedupeSongs, pickNearestChartWeek, getMovieWindow } from '../src/lib/algolia'
+import { AlgoliaUnavailableError, searchAllIndices, dedupeSongs, pickNearestChartWeek, getMovieWindow } from '../src/lib/algolia'
 
 const DAY = 86400
 const ts = (y: number, m: number, d: number) => Math.floor(new Date(y, m - 1, d).getTime() / 1000)
@@ -130,5 +130,33 @@ describe('movie release window', () => {
       .mockResolvedValueOnce({ results: [{ hits: [] }] })
     const out = await searchAllIndices(ts(1985, 1, 1), ts(1985, 12, 31))
     expect(out.movies.map((m) => m.title)).toEqual(['Back to the Future', 'Cavegirl'])
+  })
+})
+
+describe('searchAllIndices upstream failure', () => {
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_ALGOLIA_APP_ID = 'app'
+    process.env.ALGOLIA_SEARCH_API_KEY = 'key'
+    mockSearch.mockReset()
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  it('returns empty lists by default so chat and the UI degrade gracefully', async () => {
+    mockSearch.mockRejectedValue(new Error('403 application is blocked'))
+    const out = await searchAllIndices(ts(1993, 3, 15), ts(1993, 3, 21), undefined, ts(1993, 3, 18), true)
+    expect(out).toEqual({ songs: [], movies: [], prices: [], events: [] })
+  })
+
+  it('throws AlgoliaUnavailableError in strict mode instead of looking like an empty date', async () => {
+    mockSearch.mockRejectedValue(new Error('403 application is blocked'))
+    await expect(
+      searchAllIndices(ts(1993, 3, 15), ts(1993, 3, 21), undefined, ts(1993, 3, 18), true, true)
+    ).rejects.toBeInstanceOf(AlgoliaUnavailableError)
+  })
+
+  it('does not throw in strict mode when Algolia answers with no hits', async () => {
+    mockSearch.mockResolvedValue({ results: [{ hits: [] }, { hits: [] }, { hits: [] }, { hits: [] }] })
+    const out = await searchAllIndices(ts(1993, 3, 15), ts(1993, 3, 21), undefined, ts(1993, 3, 18), true, true)
+    expect(out.songs).toEqual([])
   })
 })
