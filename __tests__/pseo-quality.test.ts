@@ -4,7 +4,7 @@
 // has no local content dataset to audit. This gate covers what is deterministic and local: the URL set that
 // feeds the sitemap, and title/description uniqueness and shape for every date under every combination of
 // available facts. Thin-content gating for content itself is the runtime check in src/app/date/[date]/page.tsx
-// (loadDay throws when a date has zero archive rows, so a blank page is never cached).
+// (loadDay returns a 404 for a date with zero archive rows and throws if Algolia fails, so a blank page is never cached).
 // Checks adapted from github.com/lisbeth718/pseo-skills (MIT): pseo-quality-guard, pseo-scale.
 import { describe, it, expect } from '@jest/globals'
 import { allArchiveSlugs, buildDateMetadataText, parseDateSlug, SITEMAP_URL_LIMIT } from '../src/lib/date-pages'

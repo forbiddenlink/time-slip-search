@@ -33,10 +33,12 @@ const loadDay = cache(async (slug: string): Promise<{ parts: DateParts; results:
   const parts = parseDateSlug(slug)
   if (!parts) return null
   const { start, end, anchor } = dateSearchWindow(parts)
-  const results = await searchAllIndices(start, end, undefined, anchor, true)
+  // strict: an Algolia failure throws AlgoliaUnavailableError, which is never cached (the root error
+  // boundary renders and the next request retries). It must not be confused with a date that has no records.
+  const results = await searchAllIndices(start, end, undefined, anchor, true, true)
   const total = results.songs.length + results.movies.length + results.prices.length + results.events.length
-  // searchAllIndices returns empty lists when Algolia fails. Throw instead of caching a blank page.
-  if (total === 0) throw new Error(`No archive data returned for ${slug}`)
+  // Algolia answered but holds nothing for this date: a real 404, safe to cache.
+  if (total === 0) return null
   return { parts, results }
 })
 

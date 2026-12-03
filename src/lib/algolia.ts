@@ -152,6 +152,14 @@ export function getMovieWindow(
   return { start: startTimestamp, end: endTimestamp }
 }
 
+/** Raised by searchAllIndices in strict mode when Algolia itself fails (blocked app, bad key, outage). */
+export class AlgoliaUnavailableError extends Error {
+  constructor(cause: unknown) {
+    super('Algolia search failed', { cause })
+    this.name = 'AlgoliaUnavailableError'
+  }
+}
+
 /**
  * Search all TimeSlipSearch indices for a date range with advanced filters
  * Uses batched multi-index search for efficiency.
@@ -159,13 +167,18 @@ export function getMovieWindow(
  * `anchor` is the timestamp the user actually asked about. When given, songs come
  * from the single weekly chart nearest to it (exposed as `chartWeek`). Without it
  * (date ranges), songs are de-duplicated across weeks instead.
+ *
+ * By default an Algolia failure is logged and returns empty lists (chat and the interactive UI degrade
+ * gracefully). With `strict` it throws AlgoliaUnavailableError instead, so a caller that caches its output
+ * can tell "upstream failed" apart from "no records for this date".
  */
 export async function searchAllIndices(
   startTimestamp: number,
   endTimestamp: number,
   options?: AdvancedSearchOptions,
   anchor?: number,
-  isSingleDay = false
+  isSingleDay = false,
+  strict = false
 ): Promise<SearchResults> {
   let baseFilters = `date >= ${startTimestamp} AND date <= ${endTimestamp}`
 
@@ -309,6 +322,7 @@ export async function searchAllIndices(
     }
   } catch (error) {
     console.error('[Algolia] Search error:', error)
+    if (strict) throw new AlgoliaUnavailableError(error)
     return {
       songs: [],
       movies: [],
