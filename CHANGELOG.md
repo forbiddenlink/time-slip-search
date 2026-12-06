@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.3](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.2...v1.3.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** override cross-spawn to 7.1.x for GHSA-ghv9-86vm-4v8m ([#177](https://github.com/forbiddenlink/time-slip-search/issues/177)) ([f4049ba](https://github.com/forbiddenlink/time-slip-search/commit/f4049ba041330a9d8a5289f77a81ed5035b5c723))
+* **sentry:** sample Algolia outage errors at 1% ([#179](https://github.com/forbiddenlink/time-slip-search/issues/179)) ([89ac125](https://github.com/forbiddenlink/time-slip-search/commit/89ac125c23c0b417da750bf81ed5c6db5c9084fd))
+
 ## [1.3.2](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.1...v1.3.2) (2026-12-03)
 
 
