@@ -13,7 +13,7 @@ jest.mock('../src/lib/algolia', () => {
   }
   return { AlgoliaUnavailableError, searchAllIndices: (...a: unknown[]) => mockSearch(...a) }
 })
-jest.mock('@sentry/nextjs', () => ({ captureException: (e: unknown) => mockCapture(e) }))
+jest.mock('@sentry/nextjs', () => ({ captureException: (e: unknown, ctx?: unknown) => mockCapture(e, ctx) }))
 
 import { AlgoliaUnavailableError } from '../src/lib/algolia'
 import { loadDayData } from '../src/lib/date-day'
@@ -36,7 +36,16 @@ describe('loadDayData', () => {
     expect(out.kind).toBe('degraded')
     expect(mockFetch).toHaveBeenCalledTimes(1)
     expect(mockFetch.mock.calls[0]?.[1]).toEqual({ next: { revalidate: 3600 } })
-    expect(mockCapture).toHaveBeenCalledWith(err)
+    expect(mockCapture).toHaveBeenCalledWith(err, { fingerprint: ['algolia-unavailable'], level: 'warning' })
+  })
+
+  it('reports a sustained outage once per window, not once per request', async () => {
+    mockSearch.mockRejectedValue(new AlgoliaUnavailableError(new Error('application is blocked')))
+    for (const d of ['1993-03-18', '1993-03-19', '1993-03-20']) {
+      expect((await loadDayData(d)).kind).toBe('degraded')
+    }
+    // The first test in this file already used this instance's report for the window.
+    expect(mockCapture).not.toHaveBeenCalled()
   })
 
   it('still throws errors that are not an Algolia outage', async () => {

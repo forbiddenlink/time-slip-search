@@ -1,4 +1,5 @@
 import { algoliasearch, SearchClient } from 'algoliasearch'
+import { algoliaBreaker } from '@/lib/algolia-breaker'
 
 let _client: SearchClient | null = null
 
@@ -212,6 +213,8 @@ export async function searchAllIndices(
   console.log('[Algolia] Searching with filters:', baseFilters)
 
   try {
+    // While the breaker is open Algolia already failed recently (blocked app, quota): do not call it again.
+    if (algoliaBreaker.isOpen()) throw algoliaBreaker.cause() ?? new Error('Algolia circuit open')
     const client = getClient()
 
     // Single batched request to all indices. For a single chart week we also ask for
@@ -321,7 +324,10 @@ export async function searchAllIndices(
       events: (eventsResponse?.hits ?? []) as HistoricalEvent[],
     }
   } catch (error) {
-    console.error('[Algolia] Search error:', error)
+    if (!algoliaBreaker.isOpen()) {
+      algoliaBreaker.trip(error)
+      console.error('[Algolia] Search error:', error)
+    }
     if (strict) throw new AlgoliaUnavailableError(error)
     return {
       songs: [],

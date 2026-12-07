@@ -5,7 +5,7 @@
  */
 
 export const OUTAGE_ERROR_TYPE = 'AlgoliaUnavailableError'
-export const OUTAGE_REPORT_INTERVAL_MS = 15 * 60 * 1000
+export const OUTAGE_REPORT_INTERVAL_MS = 60 * 60 * 1000
 
 export function createOutageLimiter(intervalMs = OUTAGE_REPORT_INTERVAL_MS, now: () => number = Date.now) {
   let lastReported = Number.NEGATIVE_INFINITY

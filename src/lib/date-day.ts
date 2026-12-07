@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/nextjs'
 import { AlgoliaUnavailableError, searchAllIndices, type SearchResults } from '@/lib/algolia'
+import { createBudget } from '@/lib/algolia-breaker'
+import { createOutageLimiter } from '@/lib/sentry-outage-limiter'
 import { dateSearchWindow, parseDateSlug, type DateParts } from '@/lib/date-pages'
 
 export type DayResult =
@@ -10,6 +12,11 @@ export type DayResult =
   | { kind: 'missing' }
 
 export const DEGRADED_REVALIDATE_SECONDS = 3600
+/** Uncached renders one server instance may run per hour. Cached pages never reach this code. */
+export const DAY_RENDER_BUDGET_PER_HOUR = Number(process.env.DATE_PAGE_HOURLY_BUDGET) || 300
+
+const takeRenderBudget = createBudget(DAY_RENDER_BUDGET_PER_HOUR)
+const allowOutageReport = createOutageLimiter()
 
 /**
  * Next.js has no per-render revalidate setting for a page, and noStore()/connection() throw
@@ -30,13 +37,18 @@ async function shortenRevalidate(): Promise<void> {
  *
  * An Algolia outage must not fail the render: a failed render is never cached, so each crawler request
  * would re-query Algolia and raise a new Sentry event. Instead it returns `degraded`, caps this render's cache
- * lifetime at one hour (the page default is 30 days), and reports the outage once through Sentry, where beforeSend
- * rate-limits it. Any other error still throws.
+ * lifetime at one hour (the page default is 30 days), and reports the outage at most once per window per instance. Any other error still throws.
  */
 export async function loadDayData(slug: string): Promise<DayResult> {
   const parts = parseDateSlug(slug)
   if (!parts) return { kind: 'missing' }
   const { start, end, anchor } = dateSearchWindow(parts)
+  // A crawler walking the sitemap makes every URL a first render. Past the budget, serve the cached-for-an-hour
+  // placeholder rather than spend Algolia queries; not an error, so nothing is reported.
+  if (!takeRenderBudget()) {
+    await shortenRevalidate()
+    return { kind: 'degraded', parts }
+  }
   try {
     const results = await searchAllIndices(start, end, undefined, anchor, true, true)
     const total = results.songs.length + results.movies.length + results.prices.length + results.events.length
@@ -45,7 +57,11 @@ export async function loadDayData(slug: string): Promise<DayResult> {
   } catch (error) {
     if (!(error instanceof AlgoliaUnavailableError)) throw error
     await shortenRevalidate()
-    Sentry.captureException(error)
+    // One report per instance per window, grouped under one issue, at warning level: it is a known degraded
+    // state, not a crash. beforeSend (sentry.server.config.ts) is the backstop.
+    if (allowOutageReport()) {
+      Sentry.captureException(error, { fingerprint: ['algolia-unavailable'], level: 'warning' })
+    }
     return { kind: 'degraded', parts }
   }
 }
