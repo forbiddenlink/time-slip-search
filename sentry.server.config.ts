@@ -1,16 +1,12 @@
 import * as Sentry from "@sentry/nextjs";
+import { createBeforeSend } from "./src/lib/sentry-outage-limiter";
 
-// An Algolia outage fails every /date page a crawler hits, thousands per day. One in 100 still
-// reaches Sentry, enough to see the outage without spending the whole error quota on it.
-const ALGOLIA_OUTAGE_SAMPLE_RATE = 0.01;
-
+// An Algolia outage hits every /date page a crawler requests, thousands per day. AlgoliaUnavailableError
+// is reported at most once per interval per server instance (see sentry-outage-limiter); all other
+// errors report at 100%.
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   tracesSampleRate: 0.05,
   debug: false,
-  beforeSend(event) {
-    const isAlgoliaOutage = event.exception?.values?.some((e) => e.type === "AlgoliaUnavailableError");
-    if (isAlgoliaOutage && Math.random() >= ALGOLIA_OUTAGE_SAMPLE_RATE) return null;
-    return event;
-  },
+  beforeSend: createBeforeSend(),
 });

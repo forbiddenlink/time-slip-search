@@ -3,11 +3,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { SiteHeader, SiteFooter } from '@/components/layout/SiteChrome'
-import { searchAllIndices, type SearchResults } from '@/lib/algolia'
+import type { SearchResults } from '@/lib/algolia'
+import { loadDayData } from '@/lib/date-day'
 import {
   adjacentSlugs,
   buildDateMetadataText,
-  dateSearchWindow,
   formatLongDate,
   formatShortDate,
   interactiveSearchHref,
@@ -29,18 +29,7 @@ interface PageProps {
   params: Promise<{ date: string }>
 }
 
-const loadDay = cache(async (slug: string): Promise<{ parts: DateParts; results: SearchResults } | null> => {
-  const parts = parseDateSlug(slug)
-  if (!parts) return null
-  const { start, end, anchor } = dateSearchWindow(parts)
-  // strict: an Algolia failure throws AlgoliaUnavailableError, which is never cached (the root error
-  // boundary renders and the next request retries). It must not be confused with a date that has no records.
-  const results = await searchAllIndices(start, end, undefined, anchor, true, true)
-  const total = results.songs.length + results.movies.length + results.prices.length + results.events.length
-  // Algolia answered but holds nothing for this date: a real 404, safe to cache.
-  if (total === 0) return null
-  return { parts, results }
-})
+const loadDay = cache(loadDayData)
 
 function hasPrices(results: SearchResults): boolean {
   const price = results.prices[0]
@@ -64,7 +53,11 @@ function songLabel(results: SearchResults): string | undefined {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { date } = await params
   const day = await loadDay(date)
-  if (!day) return {}
+  if (day.kind === 'missing') return {}
+  if (day.kind === 'degraded') {
+    // Keep the placeholder out of search indexes; the real page returns once Algolia does.
+    return { title: `What Happened on ${formatShortDate(day.parts)}`, robots: { index: false, follow: true } }
+  }
   const { parts, results } = day
   const topMovie = results.movies[0]?.title
   const { title, description } = buildDateMetadataText(parts, metaFacts(results))
@@ -98,9 +91,45 @@ function safeJson(value: unknown): string {
 export default async function DatePage({ params }: PageProps) {
   const { date } = await params
   const day = await loadDay(date)
-  if (!day) notFound()
-  const { parts, results } = day
+  if (day.kind === 'missing') notFound()
   const { prev, next } = adjacentSlugs(date)
+  const linkClass = 'ed-label inline-flex min-h-11 items-center underline underline-offset-4 hover:text-edition'
+  if (day.kind === 'degraded') {
+    return (
+      <div className="min-h-screen">
+        <SiteHeader />
+        <main className="mx-auto max-w-3xl px-4 py-12 md:py-16">
+          <article className="ed-sheet px-5 py-10 md:px-10">
+            <p className="ed-label text-edition">On this day</p>
+            <h1 className="mt-3 font-display text-4xl italic text-balance md:text-5xl">{formatLongDate(day.parts)}</h1>
+            <div className="mt-4 h-[7px] border-b border-t-[3px] border-ink" aria-hidden="true" />
+            <p className="mt-8 font-body text-lg" role="status">
+              Search is temporarily unavailable, so this day cannot be shown right now. Please try again in a little while.
+            </p>
+            <p className="mt-8 font-body text-lg">
+              <Link href={interactiveSearchHref(day.parts)} className={linkClass}>
+                Search this date in TimeSlipSearch
+              </Link>
+            </p>
+            <nav aria-label="Neighbouring days" className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-ink pt-4">
+              {prev ? (
+                <Link href={`/date/${prev}`} rel="prev" className={linkClass}>
+                  Previous day: {formatShortDate(parseDateSlug(prev) as DateParts)}
+                </Link>
+              ) : <span />}
+              {next ? (
+                <Link href={`/date/${next}`} rel="next" className={linkClass}>
+                  Next day: {formatShortDate(parseDateSlug(next) as DateParts)}
+                </Link>
+              ) : <span />}
+            </nav>
+          </article>
+        </main>
+        <SiteFooter />
+      </div>
+    )
+  }
+  const { parts, results } = day
   const longDate = formatLongDate(parts)
   const shortDate = formatShortDate(parts)
   const { description } = buildDateMetadataText(parts, metaFacts(results))
@@ -142,8 +171,6 @@ export default async function DatePage({ params }: PageProps) {
       },
     ],
   }
-
-  const linkClass = 'ed-label inline-flex min-h-11 items-center underline underline-offset-4 hover:text-edition'
 
   return (
     <div className="min-h-screen">
