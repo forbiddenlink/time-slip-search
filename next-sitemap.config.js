@@ -2,23 +2,19 @@
 // next-sitemap cannot discover it from the build output; list pages explicitly.
 const PAGES = ['/', '/about', '/contact', '/privacy-policy']
 
-// Per-date pages at /date/YYYY-MM-DD. Keep the years in step with ARCHIVE_MIN_YEAR and
-// ARCHIVE_MAX_YEAR in src/lib/archive.ts (a test checks this). About 22,900 URLs fits one
-// sitemap file (limit 50,000 URLs), so sitemapSize is raised from the 5,000 default.
-const DATE_MIN_YEAR = 1958
-const DATE_MAX_YEAR = 2020
+// Per-date pages at /date/YYYY-MM-DD. Every date page stays reachable and indexable through the
+// prev/next links on each page; only the sitemap is bounded. Each first render costs about 5 Algolia
+// operations, so listing all ~22,900 dates invited a crawl of ~115k operations. List only the curated
+// famous dates (src/lib/famous-dates.json, the list the app already features). Do not pad this list
+// with generated dates; MAX_SITEMAP_DATES is checked by a test.
+const MAX_SITEMAP_DATES = 1000
+const FAMOUS_DATES = require('./src/lib/famous-dates.json')
 
 function dateSlugs() {
-  const slugs = []
-  for (let year = DATE_MIN_YEAR; year <= DATE_MAX_YEAR; year++) {
-    for (let month = 1; month <= 12; month++) {
-      const last = new Date(Date.UTC(year, month, 0)).getUTCDate()
-      for (let day = 1; day <= last; day++) {
-        slugs.push(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
-      }
-    }
-  }
-  return slugs
+  const slugs = new Set(
+    FAMOUS_DATES.map((fd) => `${fd.year}-${fd.date}`)
+  )
+  return [...slugs].sort()
 }
 
 /** @type {import('next-sitemap').IConfig} */
@@ -31,13 +27,18 @@ module.exports = {
     policies: [{ userAgent: '*', allow: '/', disallow: ['/api/'], crawlDelay: 5 }],
   },
   generateIndexSitemap: false,
-  sitemapSize: 50000,
+  sitemapSize: 5000,
   // API routes and the PWA manifest are not pages.
   exclude: ['/api/*', '/manifest.webmanifest'],
-  additionalPaths: async (config) =>
-    Promise.all(
-      [...PAGES, ...dateSlugs().map((slug) => `/date/${slug}`)].map((page) =>
+  additionalPaths: async (config) => {
+    const dates = dateSlugs()
+    if (dates.length > MAX_SITEMAP_DATES) {
+      throw new Error(`Sitemap lists ${dates.length} date URLs; cap is ${MAX_SITEMAP_DATES}`)
+    }
+    return Promise.all(
+      [...PAGES, ...dates.map((slug) => `/date/${slug}`)].map((page) =>
         config.transform(config, page)
       )
-    ),
+    )
+  },
 }
