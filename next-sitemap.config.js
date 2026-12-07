@@ -25,6 +25,11 @@ function dateSlugs() {
 module.exports = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://timeslipsearch.vercel.app',
   generateRobotsTxt: true,
+  // /date pages query Algolia on first render. Keep crawlers off the JSON/image endpoints and slow the
+  // ones that honour Crawl-delay (Bing, Yandex; Google ignores it).
+  robotsTxtOptions: {
+    policies: [{ userAgent: '*', allow: '/', disallow: ['/api/'], crawlDelay: 5 }],
+  },
   generateIndexSitemap: false,
   sitemapSize: 50000,
   // API routes and the PWA manifest are not pages.

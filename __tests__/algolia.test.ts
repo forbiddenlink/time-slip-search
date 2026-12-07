@@ -4,6 +4,7 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 const mockSearch = jest.fn<(args: { requests: Array<Record<string, unknown>> }) => Promise<unknown>>()
 jest.mock('algoliasearch', () => ({ algoliasearch: () => ({ search: mockSearch }) }))
 
+import { algoliaBreaker } from '../src/lib/algolia-breaker'
 import { AlgoliaUnavailableError, searchAllIndices, dedupeSongs, pickNearestChartWeek, getMovieWindow } from '../src/lib/algolia'
 
 const DAY = 86400
@@ -16,6 +17,7 @@ describe('searchAllIndices songs', () => {
     process.env.NEXT_PUBLIC_ALGOLIA_APP_ID = 'app'
     process.env.ALGOLIA_SEARCH_API_KEY = 'key'
     mockSearch.mockReset()
+    algoliaBreaker.reset()
   })
 
   it('filters chart position numerically, since chart_position is not a facet in the songs index', async () => {
@@ -138,6 +140,7 @@ describe('searchAllIndices upstream failure', () => {
     process.env.NEXT_PUBLIC_ALGOLIA_APP_ID = 'app'
     process.env.ALGOLIA_SEARCH_API_KEY = 'key'
     mockSearch.mockReset()
+    algoliaBreaker.reset()
     jest.spyOn(console, 'error').mockImplementation(() => {})
   })
 
@@ -152,6 +155,18 @@ describe('searchAllIndices upstream failure', () => {
     await expect(
       searchAllIndices(ts(1993, 3, 15), ts(1993, 3, 21), undefined, ts(1993, 3, 18), true, true)
     ).rejects.toBeInstanceOf(AlgoliaUnavailableError)
+  })
+
+  it('stops calling Algolia while the breaker is open after a blocked response', async () => {
+    algoliaBreaker.reset()
+    mockSearch.mockRejectedValue(Object.assign(new Error('application is blocked'), { status: 403 }))
+    const run = () => searchAllIndices(ts(1993, 3, 15), ts(1993, 3, 21), undefined, ts(1993, 3, 18), true, true)
+    await expect(run()).rejects.toBeInstanceOf(AlgoliaUnavailableError)
+    expect(mockSearch).toHaveBeenCalledTimes(1)
+    await expect(run()).rejects.toBeInstanceOf(AlgoliaUnavailableError)
+    await expect(run()).rejects.toBeInstanceOf(AlgoliaUnavailableError)
+    expect(mockSearch).toHaveBeenCalledTimes(1)
+    algoliaBreaker.reset()
   })
 
   it('does not throw in strict mode when Algolia answers with no hits', async () => {
