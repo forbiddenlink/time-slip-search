@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.3...v1.3.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **release:** request workflows permission on the release app token ([#180](https://github.com/forbiddenlink/time-slip-search/issues/180)) ([ab1d763](https://github.com/forbiddenlink/time-slip-search/commit/ab1d763a88190ff619391aafa82b2fb474fff25f))
+
 ## [1.3.3](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.2...v1.3.3) (2026-12-06)
 
 
