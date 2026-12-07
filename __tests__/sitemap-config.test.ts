@@ -28,29 +28,41 @@ describe('next-sitemap config date pages', () => {
     transform: async (_c: unknown, loc: string) => ({ loc: `https://example.com${loc}` }),
   }
 
-  it('lists a URL for every archive date', async () => {
+  async function dateLocs() {
     const extra = await config.additionalPaths(stub)
-    const paths = extra.map((e: { loc: string }) => new URL(e.loc).pathname)
-    const datePaths = paths.filter((p: string) => p.startsWith('/date/'))
-    expect(datePaths).toHaveLength(63 * 365 + 16)
-    expect(datePaths).toContain('/date/1985-07-13')
-    expect(datePaths).toContain('/date/1958-01-01')
-    expect(datePaths).toContain('/date/2020-12-31')
-    expect(datePaths).not.toContain('/date/2021-01-01')
+    return extra
+      .map((e: { loc: string }) => new URL(e.loc).pathname)
+      .filter((p: string) => p.startsWith('/date/'))
+  }
+
+  it('keeps the sitemap date count under the cap', async () => {
+    const datePaths = await dateLocs()
+    expect(datePaths.length).toBeGreaterThan(0)
+    expect(datePaths.length).toBeLessThanOrEqual(1000)
   })
 
-  it('keeps one sitemap file under the 50,000 URL limit', () => {
-    expect(config.sitemapSize).toBe(50000)
+  it('lists exactly the curated famous dates, once each', async () => {
+    const famous = await import('../src/lib/famous-dates.json')
+    const expected = famous.default.map((fd: { year: number; date: string }) => `/date/${fd.year}-${fd.date}`)
+    const datePaths = await dateLocs()
+    expect([...datePaths].sort()).toEqual([...new Set(expected)].sort())
+    expect(datePaths).toContain('/date/1969-07-20')
+    expect(datePaths).not.toContain('/date/1985-07-14')
   })
 })
 
 describe('next-sitemap date range', () => {
-  it('matches the archive years', async () => {
+  it('only lists real dates inside the archive years', async () => {
     const { ARCHIVE_MIN_YEAR, ARCHIVE_MAX_YEAR } = await import('../src/lib/archive')
+    const { parseDateSlug } = await import('../src/lib/date-pages')
     const stub = { transform: async (_c: unknown, loc: string) => ({ loc }) }
     const extra = await config.additionalPaths(stub)
-    const dates = extra.map((e: { loc: string }) => e.loc).filter((p: string) => p.startsWith('/date/')).sort()
-    expect(dates[0]).toBe(`/date/${ARCHIVE_MIN_YEAR}-01-01`)
-    expect(dates[dates.length - 1]).toBe(`/date/${ARCHIVE_MAX_YEAR}-12-31`)
+    const dates = extra.map((e: { loc: string }) => e.loc).filter((p: string) => p.startsWith('/date/'))
+    for (const d of dates) {
+      const parts = parseDateSlug(d.replace('/date/', ''))
+      expect(parts).not.toBeNull()
+      expect(parts!.year).toBeGreaterThanOrEqual(ARCHIVE_MIN_YEAR)
+      expect(parts!.year).toBeLessThanOrEqual(ARCHIVE_MAX_YEAR)
+    }
   })
 })
