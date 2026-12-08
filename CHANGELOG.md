@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.5](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.4...v1.3.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **algolia:** stop re-querying a blocked Algolia and bound outage reports ([#184](https://github.com/forbiddenlink/time-slip-search/issues/184)) ([66e463f](https://github.com/forbiddenlink/time-slip-search/commit/66e463fe746b5ba7d08190ba8c0f151a8a51883f))
+* **date:** degrade /date pages and bound Sentry reports during an Algolia outage ([#182](https://github.com/forbiddenlink/time-slip-search/issues/182)) ([ebe7402](https://github.com/forbiddenlink/time-slip-search/commit/ebe74029f557cadfa3f2019b9f0db4538c892132))
+* **deps:** raise minimatch override floor to 11.0.10 ([#187](https://github.com/forbiddenlink/time-slip-search/issues/187)) ([79e7bac](https://github.com/forbiddenlink/time-slip-search/commit/79e7bacc411e06c6dcbda104326bf5e86e55a6da))
+* **deps:** raise minimatch override floor to 11.0.8 for every major key ([#186](https://github.com/forbiddenlink/time-slip-search/issues/186)) ([953c959](https://github.com/forbiddenlink/time-slip-search/commit/953c9590e584a7a80b9eaf66d88315c51a9002fb))
+* **seo:** list only curated famous dates in the sitemap ([#185](https://github.com/forbiddenlink/time-slip-search/issues/185)) ([edaa4c9](https://github.com/forbiddenlink/time-slip-search/commit/edaa4c9c811e8de7a9ad4bd0e5e84e51234df396))
+
 ## [1.3.4](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.3...v1.3.4) (2026-12-07)
 
 
