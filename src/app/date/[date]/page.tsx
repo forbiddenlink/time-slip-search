@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (day.kind === 'missing') return {}
   if (day.kind === 'degraded') {
     // Keep the placeholder out of search indexes; the real page returns once Algolia does.
-    return { title: `What Happened on ${formatShortDate(day.parts)}`, robots: { index: false, follow: true } }
+    return { title: `What Happened on ${formatShortDate(day.parts)}`, robots: { index: false, follow: false } }
   }
   const { parts, results } = day
   const topMovie = results.movies[0]?.title
@@ -113,12 +113,12 @@ export default async function DatePage({ params }: PageProps) {
             </p>
             <nav aria-label="Neighbouring days" className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-ink pt-4">
               {prev ? (
-                <Link href={`/date/${prev}`} rel="prev" className={linkClass}>
+                <Link href={`/date/${prev}`} rel="prev nofollow" className={linkClass}>
                   Previous day: {formatShortDate(parseDateSlug(prev) as DateParts)}
                 </Link>
               ) : <span />}
               {next ? (
-                <Link href={`/date/${next}`} rel="next" className={linkClass}>
+                <Link href={`/date/${next}`} rel="next nofollow" className={linkClass}>
                   Next day: {formatShortDate(parseDateSlug(next) as DateParts)}
                 </Link>
               ) : <span />}
@@ -245,12 +245,12 @@ export default async function DatePage({ params }: PageProps) {
 
           <nav aria-label="Neighbouring days" className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-ink pt-4">
             {prev ? (
-              <Link href={`/date/${prev}`} rel="prev" className={linkClass}>
+              <Link href={`/date/${prev}`} rel="prev nofollow" className={linkClass}>
                 Previous day: {formatShortDate(parseDateSlug(prev) as DateParts)}
               </Link>
             ) : <span />}
             {next ? (
-              <Link href={`/date/${next}`} rel="next" className={linkClass}>
+              <Link href={`/date/${next}`} rel="next nofollow" className={linkClass}>
                 Next day: {formatShortDate(parseDateSlug(next) as DateParts)}
               </Link>
             ) : <span />}

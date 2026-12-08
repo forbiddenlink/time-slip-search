@@ -68,3 +68,11 @@ describe('loadDayData', () => {
     expect(mockSearch).not.toHaveBeenCalled()
   })
 })
+
+describe('date page render budget', () => {
+  it('fits the Algolia Build plan: at most about 5 searches per render, 10,000 searches a month', async () => {
+    const { DAY_RENDER_BUDGET_PER_DAY, DAY_RENDER_BUDGET_WINDOW_MS } = await import('../src/lib/date-day')
+    expect(DAY_RENDER_BUDGET_WINDOW_MS).toBe(24 * 60 * 60 * 1000)
+    expect(DAY_RENDER_BUDGET_PER_DAY * 5 * 31).toBeLessThanOrEqual(10_000)
+  })
+})

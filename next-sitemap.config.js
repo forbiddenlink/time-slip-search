@@ -2,8 +2,8 @@
 // next-sitemap cannot discover it from the build output; list pages explicitly.
 const PAGES = ['/', '/about', '/contact', '/privacy-policy']
 
-// Per-date pages at /date/YYYY-MM-DD. Every date page stays reachable and indexable through the
-// prev/next links on each page; only the sitemap is bounded. Each first render costs about 5 Algolia
+// Per-date pages at /date/YYYY-MM-DD. Every date page stays reachable, but the prev/next links are
+// rel="nofollow" so a crawler cannot walk the whole archive from one listed date. Each first render costs about 5 Algolia
 // operations, so listing all ~22,900 dates invited a crawl of ~115k operations. List only the curated
 // famous dates (src/lib/famous-dates.json, the list the app already features). Do not pad this list
 // with generated dates; MAX_SITEMAP_DATES is checked by a test.

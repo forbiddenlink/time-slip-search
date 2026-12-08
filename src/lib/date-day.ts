@@ -12,10 +12,15 @@ export type DayResult =
   | { kind: 'missing' }
 
 export const DEGRADED_REVALIDATE_SECONDS = 3600
-/** Uncached renders one server instance may run per hour. Cached pages never reach this code. */
-export const DAY_RENDER_BUDGET_PER_HOUR = Number(process.env.DATE_PAGE_HOURLY_BUDGET) || 300
+/**
+ * Uncached renders one server instance may run per day. Cached pages never reach this code. Each render costs
+ * about 5 Algolia searches and the Build plan allows 10,000 a month, so 40 a day (about 6,000 a month) leaves
+ * room for interactive search and chat. The old 300-an-hour cap let a crawler spend the month's quota in a day.
+ */
+export const DAY_RENDER_BUDGET_PER_DAY = Number(process.env.DATE_PAGE_DAILY_BUDGET) || 40
+export const DAY_RENDER_BUDGET_WINDOW_MS = 24 * 60 * 60 * 1000
 
-const takeRenderBudget = createBudget(DAY_RENDER_BUDGET_PER_HOUR)
+const takeRenderBudget = createBudget(DAY_RENDER_BUDGET_PER_DAY, DAY_RENDER_BUDGET_WINDOW_MS)
 const allowOutageReport = createOutageLimiter()
 
 /**
