@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.6](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.5...v1.3.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **algolia:** keep date-page crawls inside the free search quota ([#188](https://github.com/forbiddenlink/time-slip-search/issues/188)) ([0834498](https://github.com/forbiddenlink/time-slip-search/commit/0834498272d86b87302eb7c49b8116d09f664c82))
+
 ## [1.3.5](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.4...v1.3.5) (2026-12-08)
 
 
