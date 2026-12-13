@@ -462,7 +462,7 @@ function HomeContent() {
                   placeholder="e.g. March 15, 1987"
                   autoComplete="off"
                   aria-label="Enter a date to search, like your birthday or a year"
-                  className="ed-focus w-full bg-transparent py-1 font-display text-[clamp(1.75rem,7vw,5.5rem)] italic leading-tight text-ink placeholder:text-ink/40 focus:outline-none disabled:opacity-60"
+                  className="ed-focus w-full bg-transparent py-1 font-display text-[clamp(1.75rem,7vw,5.5rem)] italic leading-tight text-ink placeholder:text-ink/40 placeholder:text-[clamp(1.75rem,5.5vw,4.5rem)] focus:outline-none disabled:opacity-60"
                   disabled={isLoading}
                 />
                 <div className="ed-roller" aria-hidden="true" />
