@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.8](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.7...v1.3.8) (2026-12-13)
+
+
+### Bug Fixes
+
+* **algolia:** make the date-page render budget global across instances ([#192](https://github.com/forbiddenlink/time-slip-search/issues/192)) ([832b8d6](https://github.com/forbiddenlink/time-slip-search/commit/832b8d62d9da967a1beaa7c67009ba8ae506642a))
+* **algolia:** make the date-page render budget global, without fetch in the ISR render ([#196](https://github.com/forbiddenlink/time-slip-search/issues/196)) ([fb0a0de](https://github.com/forbiddenlink/time-slip-search/commit/fb0a0deccbf4b63b4992977fbe8896be6c21b484))
+* **redis:** use the Vercel Upstash env names for chat rate limit and cache ([#195](https://github.com/forbiddenlink/time-slip-search/issues/195)) ([cde3eef](https://github.com/forbiddenlink/time-slip-search/commit/cde3eef051b111badada785958af5dbe5b3a6f67))
+
 ## [1.3.7](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.6...v1.3.7) (2026-12-13)
 
 
