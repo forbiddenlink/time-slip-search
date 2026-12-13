@@ -3,6 +3,7 @@ import { AlgoliaUnavailableError, searchAllIndices, type SearchResults } from '@
 import { createBudget } from '@/lib/algolia-breaker'
 import { createOutageLimiter } from '@/lib/sentry-outage-limiter'
 import { dateSearchWindow, parseDateSlug, type DateParts } from '@/lib/date-pages'
+import { getRedisRestConfig, redisMultiExecWithoutFetch } from '@/lib/upstash'
 
 export type DayResult =
   | { kind: 'ok'; parts: DateParts; results: SearchResults }
@@ -13,14 +14,40 @@ export type DayResult =
 
 export const DEGRADED_REVALIDATE_SECONDS = 3600
 /**
- * Uncached renders one server instance may run per day. Cached pages never reach this code. Each render costs
+ * Uncached renders allowed per day: global via Upstash, per instance when Redis is unavailable. Cached pages never reach this code. Each render costs
  * about 5 Algolia searches and the Build plan allows 10,000 a month, so 40 a day (about 6,000 a month) leaves
  * room for interactive search and chat. The old 300-an-hour cap let a crawler spend the month's quota in a day.
  */
 export const DAY_RENDER_BUDGET_PER_DAY = Number(process.env.DATE_PAGE_DAILY_BUDGET) || 40
 export const DAY_RENDER_BUDGET_WINDOW_MS = 24 * 60 * 60 * 1000
 
-const takeRenderBudget = createBudget(DAY_RENDER_BUDGET_PER_DAY, DAY_RENDER_BUDGET_WINDOW_MS)
+const takeLocalRenderBudget = createBudget(DAY_RENDER_BUDGET_PER_DAY, DAY_RENDER_BUDGET_WINDOW_MS)
+const GLOBAL_BUDGET_TTL_SECONDS = 48 * 60 * 60
+const GLOBAL_BUDGET_TIMEOUT_MS = 500
+
+/**
+ * The per-instance budget multiplies by the number of Vercel instances, so a shared counter per UTC day in Upstash
+ * makes the limit global. It goes over node:https, not fetch: this runs inside an ISR render, where a
+ * `cache: 'no-store'` fetch throws (#192 took production down that way). Redis missing, slow, erroring or
+ * answering oddly falls back to the in-memory budget, so a render never fails because of Redis.
+ */
+async function takeRenderBudget(): Promise<boolean> {
+  const config = getRedisRestConfig()
+  if (!config) return takeLocalRenderBudget()
+  const key = `algolia:date-renders:${new Date().toISOString().slice(0, 10)}`
+  try {
+    // INCR and EXPIRE in one transaction, so a crash between them cannot leave a counter that never expires.
+    const [count] = await redisMultiExecWithoutFetch(
+      config,
+      [['INCR', key], ['EXPIRE', key, GLOBAL_BUDGET_TTL_SECONDS]],
+      GLOBAL_BUDGET_TIMEOUT_MS,
+    )
+    if (typeof count !== 'number') return takeLocalRenderBudget()
+    return count <= DAY_RENDER_BUDGET_PER_DAY
+  } catch {
+    return takeLocalRenderBudget()
+  }
+}
 const allowOutageReport = createOutageLimiter()
 
 /**
@@ -50,7 +77,7 @@ export async function loadDayData(slug: string): Promise<DayResult> {
   const { start, end, anchor } = dateSearchWindow(parts)
   // A crawler walking the sitemap makes every URL a first render. Past the budget, serve the cached-for-an-hour
   // placeholder rather than spend Algolia queries; not an error, so nothing is reported.
-  if (!takeRenderBudget()) {
+  if (!(await takeRenderBudget())) {
     await shortenRevalidate()
     return { kind: 'degraded', parts }
   }
