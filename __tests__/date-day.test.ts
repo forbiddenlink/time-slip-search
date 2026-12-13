@@ -129,6 +129,21 @@ describe('global date page render budget (Upstash)', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1)
   })
 
+  it('uses the KV_REST_API_* names the Vercel Upstash integration injects', async () => {
+    delete process.env.UPSTASH_REDIS_REST_URL
+    delete process.env.UPSTASH_REDIS_REST_TOKEN
+    process.env.KV_REST_API_URL = 'https://redis.example.test'
+    process.env.KV_REST_API_TOKEN = 'test-token'
+    try {
+      mockExec.mockResolvedValue([1, 1])
+      expect((await loadDayData('1993-03-18')).kind).toBe('ok')
+      expect(mockIncr).toHaveBeenCalledTimes(1)
+    } finally {
+      delete process.env.KV_REST_API_URL
+      delete process.env.KV_REST_API_TOKEN
+    }
+  })
+
   it('falls back to the in-memory budget when Redis errors, and never throws', async () => {
     mockExec.mockRejectedValue(new Error('redis down'))
     expect((await loadDayData('1993-03-18')).kind).toBe('ok')
