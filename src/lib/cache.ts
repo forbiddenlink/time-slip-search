@@ -3,7 +3,7 @@
  * Falls back to in-memory for development
  */
 
-import { Redis } from '@upstash/redis'
+import { getRedisClient as getSharedRedisClient } from './upstash'
 
 // In-memory cache for development
 const memoryCache = new Map<string, { data: unknown; expiresAt: number }>()
@@ -18,25 +18,6 @@ if (typeof globalThis !== 'undefined' && typeof setInterval !== 'undefined') {
       }
     }
   }, 10 * 60 * 1000)
-}
-
-/**
- * Get Redis client (returns null if not configured)
- */
-function getRedisClient(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-
-  if (!url || !token) {
-    return null
-  }
-
-  try {
-    return new Redis({ url, token })
-  } catch (error) {
-    console.error('[Cache] Failed to initialize Redis:', error)
-    return null
-  }
 }
 
 /**
@@ -61,7 +42,7 @@ export function createCacheKey(
  * Get cached value
  */
 export async function getCache<T>(key: string): Promise<T | null> {
-  const redis = getRedisClient()
+  const redis = getSharedRedisClient('Cache')
 
   if (redis) {
     try {
@@ -89,7 +70,7 @@ export async function getCache<T>(key: string): Promise<T | null> {
  * Set cached value with TTL
  */
 export async function setCache<T>(key: string, value: T, ttlSeconds: number = 3600): Promise<void> {
-  const redis = getRedisClient()
+  const redis = getSharedRedisClient('Cache')
 
   if (redis) {
     try {
