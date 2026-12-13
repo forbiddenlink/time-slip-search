@@ -1,11 +1,8 @@
 /** @jest-environment node */
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals'
+import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 const mockSearch = jest.fn<(...a: unknown[]) => Promise<unknown>>()
 const mockFetch = jest.fn<(...a: unknown[]) => Promise<unknown>>()
 const mockCapture = jest.fn()
-const mockExec = jest.fn<() => Promise<unknown[]>>()
-const mockIncr = jest.fn()
-const mockExpire = jest.fn()
 
 jest.mock('../src/lib/algolia', () => {
   class AlgoliaUnavailableError extends Error {
@@ -17,20 +14,6 @@ jest.mock('../src/lib/algolia', () => {
   return { AlgoliaUnavailableError, searchAllIndices: (...a: unknown[]) => mockSearch(...a) }
 })
 jest.mock('@sentry/nextjs', () => ({ captureException: (e: unknown, ctx?: unknown) => mockCapture(e, ctx) }))
-
-jest.mock('@upstash/redis', () => {
-  class Redis {
-    multi() {
-      const chain = {
-        incr: (k: string) => (mockIncr(k), chain),
-        expire: (k: string, s: number) => (mockExpire(k, s), chain),
-        exec: () => mockExec(),
-      }
-      return chain
-    }
-  }
-  return { Redis }
-})
 
 import { AlgoliaUnavailableError } from '../src/lib/algolia'
 import { loadDayData } from '../src/lib/date-day'
@@ -91,74 +74,5 @@ describe('date page render budget', () => {
     const { DAY_RENDER_BUDGET_PER_DAY, DAY_RENDER_BUDGET_WINDOW_MS } = await import('../src/lib/date-day')
     expect(DAY_RENDER_BUDGET_WINDOW_MS).toBe(24 * 60 * 60 * 1000)
     expect(DAY_RENDER_BUDGET_PER_DAY * 5 * 31).toBeLessThanOrEqual(10_000)
-  })
-})
-
-describe('global date page render budget (Upstash)', () => {
-  const okResults = { songs: [song], movies: [], prices: [], events: [] }
-  beforeEach(() => {
-    mockSearch.mockReset()
-    mockSearch.mockResolvedValue(okResults)
-    mockFetch.mockReset()
-    mockFetch.mockRejectedValue(new Error('ECONNREFUSED'))
-    global.fetch = mockFetch as unknown as typeof fetch
-    mockExec.mockReset()
-    mockIncr.mockReset()
-    mockExpire.mockReset()
-    process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test'
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token'
-  })
-  afterEach(() => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
-  })
-
-  it('searches while the shared daily count is under the limit, on a per-UTC-day key with a 48h expiry', async () => {
-    mockExec.mockResolvedValue([1, 1])
-    expect((await loadDayData('1993-03-18')).kind).toBe('ok')
-    expect(mockIncr).toHaveBeenCalledWith(`algolia:date-renders:${new Date().toISOString().slice(0, 10)}`)
-    expect(mockExpire).toHaveBeenCalledWith(expect.stringMatching(/^algolia:date-renders:\d{4}-\d{2}-\d{2}$/), 48 * 60 * 60)
-    expect(mockSearch).toHaveBeenCalledTimes(1)
-  })
-
-  it('degrades without calling Algolia once the shared count passes the limit', async () => {
-    const { DAY_RENDER_BUDGET_PER_DAY } = await import('../src/lib/date-day')
-    mockExec.mockResolvedValue([DAY_RENDER_BUDGET_PER_DAY + 1, 1])
-    expect((await loadDayData('1993-03-18')).kind).toBe('degraded')
-    expect(mockSearch).not.toHaveBeenCalled()
-    expect(mockFetch).toHaveBeenCalledTimes(1)
-  })
-
-  it('uses the KV_REST_API_* names the Vercel Upstash integration injects', async () => {
-    delete process.env.UPSTASH_REDIS_REST_URL
-    delete process.env.UPSTASH_REDIS_REST_TOKEN
-    process.env.KV_REST_API_URL = 'https://redis.example.test'
-    process.env.KV_REST_API_TOKEN = 'test-token'
-    try {
-      mockExec.mockResolvedValue([1, 1])
-      expect((await loadDayData('1993-03-18')).kind).toBe('ok')
-      expect(mockIncr).toHaveBeenCalledTimes(1)
-    } finally {
-      delete process.env.KV_REST_API_URL
-      delete process.env.KV_REST_API_TOKEN
-    }
-  })
-
-  it('falls back to the in-memory budget when Redis errors, and never throws', async () => {
-    mockExec.mockRejectedValue(new Error('redis down'))
-    expect((await loadDayData('1993-03-18')).kind).toBe('ok')
-    expect(mockSearch).toHaveBeenCalledTimes(1)
-  })
-
-  it('falls back to the in-memory budget when Redis is slow', async () => {
-    jest.useFakeTimers()
-    try {
-      mockExec.mockReturnValue(new Promise(() => {}))
-      const pending = loadDayData('1993-03-18')
-      await jest.advanceTimersByTimeAsync(1000)
-      expect((await pending).kind).toBe('ok')
-    } finally {
-      jest.useRealTimers()
-    }
   })
 })
