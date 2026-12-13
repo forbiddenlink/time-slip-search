@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.7](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.6...v1.3.7) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ui:** stop the date input placeholder from being clipped on desktop ([#190](https://github.com/forbiddenlink/time-slip-search/issues/190)) ([7351345](https://github.com/forbiddenlink/time-slip-search/commit/7351345558aa76586ea38e02fe9275ef43b97c89))
+
 ## [1.3.6](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.5...v1.3.6) (2026-12-08)
 
 
