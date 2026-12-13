@@ -3,7 +3,8 @@
  * Automatically falls back to in-memory for development
  */
 
-import { Redis } from '@upstash/redis'
+import type { Redis } from '@upstash/redis'
+import { getRedisClient as getSharedRedisClient } from './upstash'
 
 interface RateLimitEntry {
   count: number
@@ -28,28 +29,6 @@ export interface RateLimitResult {
   allowed: boolean
   remaining: number
   resetAt: number
-}
-
-/**
- * Get Redis client (returns null if not configured)
- */
-function getRedisClient(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-
-  if (!url || !token) {
-    return null
-  }
-
-  try {
-    return new Redis({
-      url,
-      token,
-    })
-  } catch (error) {
-    console.error('[Rate Limit] Failed to initialize Redis:', error)
-    return null
-  }
 }
 
 /**
@@ -140,7 +119,7 @@ export async function checkRateLimit(
   limit: number = 30,
   windowMs: number = 60 * 1000
 ): Promise<RateLimitResult> {
-  const redis = getRedisClient()
+  const redis = getSharedRedisClient('Rate Limit')
 
   if (redis) {
     // Use Redis in production
