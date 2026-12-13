@@ -8,8 +8,9 @@ import { Redis } from '@upstash/redis'
  * which Next.js rejects there with "Page changed from static to dynamic at runtime" (see #194).
  */
 export function getRedisClient(label: string): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  // The Vercel Upstash integration injects KV_REST_API_*; UPSTASH_REDIS_REST_* stays for local .env files.
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN
 
   if (!url || !token) {
     return null
