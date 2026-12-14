@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { SiteHeader, SiteFooter } from '@/components/layout/SiteChrome'
 import type { SearchResults } from '@/lib/algolia'
-import { loadDayData } from '@/lib/date-day'
+import { DateUnavailableError, loadDayData } from '@/lib/date-day'
 import {
   adjacentSlugs,
   buildDateMetadataText,
@@ -55,8 +55,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const day = await loadDay(date)
   if (day.kind === 'missing') return {}
   if (day.kind === 'degraded') {
-    // Keep the placeholder out of search indexes; the real page returns once Algolia does.
-    return { title: `What Happened on ${formatShortDate(day.parts)}`, robots: { index: false, follow: false } }
+    // Never emit a cacheable noindex placeholder: ISR kept it for the page's whole revalidate window and
+    // Google dropped the URLs ("Excluded by noindex tag"). Failing the render is not cached; crawlers retry.
+    throw new DateUnavailableError()
   }
   const { parts, results } = day
   const topMovie = results.movies[0]?.title
@@ -92,49 +93,15 @@ export default async function DatePage({ params }: PageProps) {
   const { date } = await params
   const day = await loadDay(date)
   if (day.kind === 'missing') notFound()
-  const { prev, next } = adjacentSlugs(date)
-  const linkClass = 'ed-label inline-flex min-h-11 items-center underline underline-offset-4 hover:text-edition'
-  if (day.kind === 'degraded') {
-    return (
-      <div className="min-h-screen">
-        <SiteHeader />
-        <main className="mx-auto max-w-3xl px-4 py-12 md:py-16">
-          <article className="ed-sheet px-5 py-10 md:px-10">
-            <p className="ed-label text-edition">On this day</p>
-            <h1 className="mt-3 font-display text-4xl italic text-balance md:text-5xl">{formatLongDate(day.parts)}</h1>
-            <div className="mt-4 h-[7px] border-b border-t-[3px] border-ink" aria-hidden="true" />
-            <p className="mt-8 font-body text-lg" role="status">
-              Search is temporarily unavailable, so this day cannot be shown right now. Please try again in a little while.
-            </p>
-            <p className="mt-8 font-body text-lg">
-              <Link href={interactiveSearchHref(day.parts)} className={linkClass}>
-                Search this date in TimeSlipSearch
-              </Link>
-            </p>
-            <nav aria-label="Neighbouring days" className="mt-6 flex flex-wrap justify-between gap-x-6 border-t border-ink pt-4">
-              {prev ? (
-                <Link href={`/date/${prev}`} rel="prev nofollow" className={linkClass}>
-                  Previous day: {formatShortDate(parseDateSlug(prev) as DateParts)}
-                </Link>
-              ) : <span />}
-              {next ? (
-                <Link href={`/date/${next}`} rel="next nofollow" className={linkClass}>
-                  Next day: {formatShortDate(parseDateSlug(next) as DateParts)}
-                </Link>
-              ) : <span />}
-            </nav>
-          </article>
-        </main>
-        <SiteFooter />
-      </div>
-    )
-  }
+  if (day.kind === 'degraded') throw new DateUnavailableError()
   const { parts, results } = day
   const longDate = formatLongDate(parts)
   const shortDate = formatShortDate(parts)
   const { description } = buildDateMetadataText(parts, metaFacts(results))
   const url = `${siteUrl}/date/${date}`
   const price = results.prices[0]
+  const { prev, next } = adjacentSlugs(date)
+  const linkClass = 'ed-label inline-flex min-h-11 items-center underline underline-offset-4 hover:text-edition'
 
   const jsonLd = {
     '@context': 'https://schema.org',

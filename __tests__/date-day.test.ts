@@ -35,13 +35,13 @@ describe('loadDayData', () => {
     mockCapture.mockReset()
   })
 
-  it('degrades instead of throwing when Algolia is unavailable, caps the cache at one hour and reports once', async () => {
+  it('degrades instead of throwing when Algolia is unavailable, and reports once', async () => {
     const err = new AlgoliaUnavailableError(new Error('application is blocked'))
     mockSearch.mockRejectedValue(err)
     const out = await loadDayData('1993-03-18')
     expect(out.kind).toBe('degraded')
-    expect(mockFetch).toHaveBeenCalledTimes(1)
-    expect(mockFetch.mock.calls[0]?.[1]).toEqual({ next: { revalidate: 3600 } })
+    // The page turns degraded into an uncached error; no revalidate hack is needed or wanted.
+    expect(mockFetch).not.toHaveBeenCalled()
     expect(mockCapture).toHaveBeenCalledWith(err, { fingerprint: ['algolia-unavailable'], level: 'warning' })
   })
 
@@ -111,8 +111,7 @@ describe('global date page render budget (Upstash)', () => {
     mockMultiExec.mockResolvedValue([DAY_RENDER_BUDGET_PER_DAY + 1, 1])
     expect((await loadDayData('1993-03-18')).kind).toBe('degraded')
     expect(mockSearch).not.toHaveBeenCalled()
-    expect(mockFetch).toHaveBeenCalledTimes(1)
-    expect(mockFetch.mock.calls[0]?.[1]).toEqual({ next: { revalidate: 3600 } })
+    expect(mockFetch).not.toHaveBeenCalled()
   })
 
   it('falls back to the in-memory budget when Redis errors or times out, and never throws', async () => {
