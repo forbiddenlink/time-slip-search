@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "jest",
+    "verify": "tsc --noEmit && pnpm lint && pnpm test",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "ingest:billboard": "npx tsx scripts/ingest/billboard.ts",
