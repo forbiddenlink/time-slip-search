@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.9](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.8...v1.3.9) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** patch vite and semver advisories ([#200](https://github.com/forbiddenlink/time-slip-search/issues/200)) ([8200abc](https://github.com/forbiddenlink/time-slip-search/commit/8200abce6c617d1a2fb2d8077d9f4c5fea5a502d))
+
 ## [1.3.8](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.7...v1.3.8) (2026-12-13)
 
 
