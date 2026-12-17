@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.10](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.9...v1.3.10) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump next to 16.5.2 for the Dec 15 security advisories ([#202](https://github.com/forbiddenlink/time-slip-search/issues/202)) ([766005e](https://github.com/forbiddenlink/time-slip-search/commit/766005e7b7dbc0e634e83fca2523ee4a99875820))
+
 ## [1.3.9](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.8...v1.3.9) (2026-12-16)
 
 
