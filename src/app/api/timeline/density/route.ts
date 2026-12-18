@@ -11,7 +11,13 @@ export interface TimelineDensityResponse {
 }
 
 export async function GET() {
-  const density = await getYearDensity()
+  let density: Record<number, number>
+  try {
+    density = await getYearDensity()
+  } catch {
+    // Never let a failed Algolia call be cached at the CDN as an empty timeline.
+    return NextResponse.json({ error: 'Timeline density unavailable' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+  }
   const counts = Object.values(density)
 
   const body: TimelineDensityResponse = {
