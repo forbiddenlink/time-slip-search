@@ -8,14 +8,14 @@ and it assembles a cultural snapshot: Billboard #1 song, movies in theaters, his
 
 - Next.js 16 (App Router), React 19, TypeScript 6, `next build --webpack` (not the default
   Turbopack build)
-- Tailwind CSS 4
+- Tailwind CSS 3
 - Search: Algolia (`algoliasearch`), all historical data indexed there
 - Caching / rate limiting: Upstash Redis, falls back to in-memory when unconfigured
 - Background jobs: Trigger.dev
 - Observability: Sentry, Axiom (`next-axiom`), Langfuse
 - Analytics: Vercel Analytics + Speed Insights
 - Testing: Jest (jsdom) + Testing Library
-- Package manager: pnpm (`packageManager: pnpm@10.34.5` in package.json)
+- Package manager: pnpm (`packageManager: pnpm@10.34.9` in package.json)
 - Deploy: Vercel (`vercel.json` pins region `iad1`, framework `nextjs`)
 
 ## Commands
@@ -24,7 +24,7 @@ and it assembles a cultural snapshot: Billboard #1 song, movies in theaters, his
 pnpm dev              # dev server
 pnpm build            # production build (webpack), then next-sitemap via postbuild
 pnpm start            # run production build
-pnpm lint             # next lint (ESLint, not Biome - see Gotchas)
+pnpm lint             # eslint . (ESLint, not Biome - see Gotchas)
 pnpm test             # jest
 pnpm test:watch
 pnpm test:coverage
@@ -70,13 +70,13 @@ lint and type-check steps are `continue-on-error: true` and jest is not run in C
 Server: `ALGOLIA_ADMIN_API_KEY`, `ALGOLIA_SEARCH_API_KEY` (required), `ALGOLIA_APP_ID`,
 `AXIOM_TOKEN` (optional), `FRED_API_KEY`, `TMDB_API_KEY` (required), `MINIMAX_GROUP_ID` (optional).
 Client: `NEXT_PUBLIC_ALGOLIA_APP_ID`, `NEXT_PUBLIC_AXIOM_DATASET` (optional),
-`NEXT_PUBLIC_POSTHOG_HOST` (optional), `NEXT_PUBLIC_POSTHOG_KEY` (required).
+`NEXT_PUBLIC_POSTHOG_HOST` (optional), `NEXT_PUBLIC_POSTHOG_KEY` (optional).
 `SKIP_ENV_VALIDATION=true` bypasses the schema (used in CI's build step).
 
 ## Gotchas
 
 - `biome.json` exists at repo root but Biome is not a dependency, not in the lockfile, and
-  nothing runs it - `pnpm lint` uses ESLint/`next lint`. Treat the Biome config as dead.
+  nothing runs it - `pnpm lint` runs `eslint .`. Treat the Biome config as dead.
 - Root-level `lib/wikimedia.ts` duplicates the Wikimedia integration but is not imported by
   anything in `src/` or `scripts/`; the live path is `scripts/ingest/wikimedia.ts`.
 - `pnpm build` uses `next build --webpack` explicitly, not Next 16's default Turbopack build.

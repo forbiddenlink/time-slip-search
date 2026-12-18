@@ -141,14 +141,15 @@ export async function POST(request: NextRequest) {
       // Execute primary search
       results = await searchAllIndices(dateInfo.start, dateInfo.end, searchOptions, dateInfo.anchor, dateInfo.day !== undefined)
 
-      // Execute secondary search if comparison
-      if (dateInfo.isComparison && dateInfo.compareTarget) {
-        const target = dateInfo.compareTarget
-        comparisonResults = await searchAllIndices(target.start, target.end, searchOptions, target.anchor, target.day !== undefined)
-      }
-
-      // Cache results for 1 hour (only caching primary for now to keep it simple)
+      // Cache results for 1 hour (only the primary search is cached)
       await setCache(cacheKey, results, CACHE_TTL.SEARCH_RESULTS)
+    }
+
+    // The comparison search runs on every request, cache hit or not, because
+    // the cache key covers only the primary range.
+    if (dateInfo.isComparison && dateInfo.compareTarget) {
+      const target = dateInfo.compareTarget
+      comparisonResults = await searchAllIndices(target.start, target.end, searchOptions, target.anchor, target.day !== undefined)
     }
 
     // Generate AI agent suggestions and insights

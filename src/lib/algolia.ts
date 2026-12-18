@@ -341,7 +341,7 @@ export async function searchAllIndices(
 /**
  * Records-per-year density across all archive indices, from Algolia `year` facet counts.
  * Powers the density-weighted timeline scrubber. Read-only aggregation — does not touch
- * the search path. Returns an empty map on any failure so callers can fall back gracefully.
+ * the search path. Throws on failure so callers do not cache an empty result.
  */
 export async function getYearDensity(): Promise<Record<number, number>> {
   try {
@@ -372,7 +372,7 @@ export async function getYearDensity(): Promise<Record<number, number>> {
     return density
   } catch (error) {
     console.error('[Algolia] Year density error:', error)
-    return {}
+    throw error
   }
 }
 

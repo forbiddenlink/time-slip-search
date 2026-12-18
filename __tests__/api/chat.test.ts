@@ -72,6 +72,15 @@ describe('Chat API', () => {
     expect(searchAllIndices).not.toHaveBeenCalled()
   })
 
+  it('keeps comparison data when the primary range is cached', async () => {
+    jest.mocked(getCache).mockResolvedValueOnce(results)
+    const response = await POST(request({ message: 'compare 1985 vs 1995' }))
+    const body = await response.json()
+    expect(response.headers.get('X-Cache')).toBe('HIT')
+    expect(searchAllIndices).toHaveBeenCalledTimes(1)
+    expect(body.structured.comparisonMode).toBe(true)
+  })
+
   it('enforces the rate limit before search', async () => {
     jest.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: 2000000000000 })
     const response = await POST(request({ message: '1987' }))
