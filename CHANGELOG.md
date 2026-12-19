@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.11](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.10...v1.3.11) (2026-12-19)
+
+
+### Bug Fixes
+
+* keep comparison data on cache hits and stop caching density outages ([#204](https://github.com/forbiddenlink/time-slip-search/issues/204)) ([8a99cac](https://github.com/forbiddenlink/time-slip-search/commit/8a99cac9c631989617c52b9298148701d48c8b6f))
+* return 503 when chat search credentials are missing ([#206](https://github.com/forbiddenlink/time-slip-search/issues/206)) ([6aa9fa2](https://github.com/forbiddenlink/time-slip-search/commit/6aa9fa2cd96b67825be365ddf09d9338be00405a))
+
 ## [1.3.10](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.9...v1.3.10) (2026-12-17)
 
 
