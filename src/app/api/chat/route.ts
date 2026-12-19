@@ -212,7 +212,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<ChatResponse>({
         response: "I'm not fully set up yet. Please configure Algolia credentials in .env.local to enable search.",
         error: 'Configuration required'
-      })
+      }, { status: 503 })
     }
 
     return NextResponse.json<ChatResponse>(

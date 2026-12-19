@@ -89,6 +89,15 @@ describe('Chat API', () => {
     expect(searchAllIndices).not.toHaveBeenCalled()
   })
 
+  it('reports missing search credentials as 503, not 200', async () => {
+    jest.mocked(searchAllIndices).mockRejectedValueOnce(new Error('Missing Algolia credentials'))
+    const response = await POST(request({ message: '1987' }))
+    const body = await response.json()
+    expect(response.status).toBe(503)
+    expect(body.error).toBe('Configuration required')
+    expect(body.response).toContain('not fully set up')
+  })
+
   describe('Date Parsing Integration', () => {
     it('should parse "March 15, 1987"', () => {
       const result = parseDate('March 15, 1987')
