@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { describe, it, expect } from '@jest/globals'
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next-sitemap reads this CommonJS config, so the test loads it the same way
 const config = require('../next-sitemap.config.js')
 
 describe('next-sitemap config', () => {
