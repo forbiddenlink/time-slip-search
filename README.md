@@ -55,7 +55,7 @@ Historical data is fetched and indexed into Algolia via standalone ingest script
 
 ## Getting started
 
-Prerequisites: Node.js 20 or newer and pnpm (`pnpm@10.34.8` in `packageManager`).
+Prerequisites: Node.js 20 or newer and pnpm (`pnpm@10.34.9` in `packageManager`).
 
 ```bash
 git clone https://github.com/forbiddenlink/time-slip-search
