@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.12](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.11...v1.3.12) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** move jsdom to 31.3 so parse5 reaches 8.1.1 ([#211](https://github.com/forbiddenlink/time-slip-search/issues/211)) ([1e6f11e](https://github.com/forbiddenlink/time-slip-search/commit/1e6f11eaf26b8d23270a4295af18781fe9cb3c5e))
+
 ## [1.3.11](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.10...v1.3.11) (2026-12-19)
 
 
