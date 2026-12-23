@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.13](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.12...v1.3.13) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** raise postcss-selector-parser floor to 7.1.8 ([#214](https://github.com/forbiddenlink/time-slip-search/issues/214)) ([7d5aab3](https://github.com/forbiddenlink/time-slip-search/commit/7d5aab31642630094b63dae0544d580961e3e31b))
+
 ## [1.3.12](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.11...v1.3.12) (2026-12-22)
 
 
