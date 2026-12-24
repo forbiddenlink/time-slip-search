@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.14](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.13...v1.3.14) (2026-12-24)
+
+
+### Bug Fixes
+
+* **privacy:** send deletion requests to a contact that works ([#216](https://github.com/forbiddenlink/time-slip-search/issues/216)) ([0962c6b](https://github.com/forbiddenlink/time-slip-search/commit/0962c6bd0eada6c5bc24dc367c7283be7b896caa))
+
 ## [1.3.13](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.12...v1.3.13) (2026-12-23)
 
 
