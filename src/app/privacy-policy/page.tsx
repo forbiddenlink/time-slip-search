@@ -70,10 +70,10 @@ export default async function PrivacyPolicyPage() {
             Depending on your region, you may have rights to access, correct, delete, or restrict certain processing. Where applicable, you can also object to processing or request portability. We process and respond to verified requests in line with legal obligations and practical service constraints.
           </p>
           <p>
-            You can request deletion of data associated with your messages by contacting{' '}
-            <a className="underline hover:text-white" href="mailto:hello@timeslipsearch.com">
-              hello@timeslipsearch.com
-            </a>
+            You can request deletion of data associated with your messages through the{' '}
+            <Link className="underline hover:text-white" href="/contact">
+              contact page
+            </Link>
             . We will review and handle valid requests in line with applicable law, including CCPA and GDPR requirements where relevant.
           </p>
           <p>
