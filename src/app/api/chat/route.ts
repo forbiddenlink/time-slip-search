@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parseDate, DateRange } from '@/lib/date-parser'
-import { searchAllIndices } from '@/lib/algolia'
+import { AlgoliaUnavailableError, searchAllIndices } from '@/lib/algolia'
 import type { SearchResults, AdvancedSearchOptions } from '@/lib/algolia'
 import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit'
 import { getCache, setCache, createCacheKey, CACHE_TTL } from '@/lib/cache'
@@ -138,8 +138,8 @@ export async function POST(request: NextRequest) {
       results = cachedResults
       fromCache = true
     } else {
-      // Execute primary search
-      results = await searchAllIndices(dateInfo.start, dateInfo.end, searchOptions, dateInfo.anchor, dateInfo.day !== undefined)
+      // Execute primary search. Strict: an outage must throw, or the empty result is cached as "no records".
+      results = await searchAllIndices(dateInfo.start, dateInfo.end, searchOptions, dateInfo.anchor, dateInfo.day !== undefined, true)
 
       // Cache results for 1 hour (only the primary search is cached)
       await setCache(cacheKey, results, CACHE_TTL.SEARCH_RESULTS)
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
     // the cache key covers only the primary range.
     if (dateInfo.isComparison && dateInfo.compareTarget) {
       const target = dateInfo.compareTarget
-      comparisonResults = await searchAllIndices(target.start, target.end, searchOptions, target.anchor, target.day !== undefined)
+      comparisonResults = await searchAllIndices(target.start, target.end, searchOptions, target.anchor, target.day !== undefined, true)
     }
 
     // Generate AI agent suggestions and insights
@@ -205,6 +205,14 @@ export async function POST(request: NextRequest) {
       }
     })
   } catch (error) {
+    // searchAllIndices already logged the cause, once per cooldown.
+    if (error instanceof AlgoliaUnavailableError) {
+      return NextResponse.json<ChatResponse>({
+        response: 'Search is temporarily unavailable, so I cannot look up that date right now. Please try again in a little while.',
+        error: 'Search unavailable'
+      }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+
     console.error('Chat API error:', error)
 
     // Check if it's an Algolia credentials error
@@ -283,7 +291,7 @@ function formatResponse(
     }
 
     // Date is in range but no data found
-    return `I found the date ${dateInfo.display}, but I don't have any data indexed for that period yet. The database may need to be populated with historical data. For the best experience, make sure to run the data ingestion scripts (see SETUP.md).`
+    return `I found the date ${dateInfo.display}, but I don't have any records for it. Try a nearby date or a whole year.`
   }
 
   parts.push(`Want to know what was #1 on someone else's birthday? Just ask!`)

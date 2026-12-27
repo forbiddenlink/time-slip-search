@@ -3,11 +3,14 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 import { NextRequest } from 'next/server'
 import { POST } from '../../src/app/api/chat/route'
 import { parseDate } from '../../src/lib/date-parser'
-import { searchAllIndices } from '../../src/lib/algolia'
+import { AlgoliaUnavailableError, searchAllIndices } from '../../src/lib/algolia'
 import { checkRateLimit } from '../../src/lib/rate-limit'
 import { getCache, setCache } from '../../src/lib/cache'
 
-jest.mock('../../src/lib/algolia', () => ({ searchAllIndices: jest.fn() }))
+jest.mock('../../src/lib/algolia', () => ({
+  searchAllIndices: jest.fn(),
+  AlgoliaUnavailableError: class AlgoliaUnavailableError extends Error {},
+}))
 jest.mock('../../src/lib/rate-limit', () => ({ checkRateLimit: jest.fn(), getClientIdentifier: () => 'test-client' }))
 jest.mock('../../src/lib/cache', () => ({
   getCache: jest.fn(), setCache: jest.fn(), createCacheKey: () => 'test-cache', CACHE_TTL: { SEARCH_RESULTS: 3600 },
@@ -55,7 +58,7 @@ describe('Chat API', () => {
     const body = await response.json()
     const date = parseDate('March 15, 1987')!
     expect(response.status).toBe(200)
-    expect(searchAllIndices).toHaveBeenCalledWith(date.start, date.end, { ...filters, chartPositions: undefined }, date.anchor, true)
+    expect(searchAllIndices).toHaveBeenCalledWith(date.start, date.end, { ...filters, chartPositions: undefined }, date.anchor, true, true)
     expect(body.response).toContain('#1: "Lean on Me" by Club Nouveau')
     expect(body.structured.results).toEqual(results)
     expect(body.structured.suggestions).toContain('Explore more of the 1980s')
@@ -87,6 +90,24 @@ describe('Chat API', () => {
     expect(response.status).toBe(429)
     expect(response.headers.get('X-RateLimit-Remaining')).toBe('0')
     expect(searchAllIndices).not.toHaveBeenCalled()
+  })
+
+  it('says search is down during an outage and never caches the failure as an empty date', async () => {
+    jest.mocked(searchAllIndices).mockRejectedValueOnce(new AlgoliaUnavailableError(new Error('application is blocked')))
+    const response = await POST(request({ message: '1987' }))
+    const body = await response.json()
+    expect(response.status).toBe(503)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(body.response).toContain('temporarily unavailable')
+    expect(body.structured).toBeUndefined()
+    expect(setCache).not.toHaveBeenCalled()
+  })
+
+  it('does not show setup instructions to visitors when a date has no records', async () => {
+    jest.mocked(searchAllIndices).mockResolvedValueOnce({ songs: [], movies: [], prices: [], events: [] })
+    const body = await (await POST(request({ message: '1987' }))).json()
+    expect(body.response).toContain("don't have any records")
+    expect(body.response).not.toMatch(/SETUP\.md|ingestion/)
   })
 
   it('reports missing search credentials as 503, not 200', async () => {

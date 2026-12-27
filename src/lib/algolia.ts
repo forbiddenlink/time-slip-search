@@ -169,8 +169,7 @@ export class AlgoliaUnavailableError extends Error {
  * from the single weekly chart nearest to it (exposed as `chartWeek`). Without it
  * (date ranges), songs are de-duplicated across weeks instead.
  *
- * By default an Algolia failure is logged and returns empty lists (chat and the interactive UI degrade
- * gracefully). With `strict` it throws AlgoliaUnavailableError instead, so a caller that caches its output
+ * By default an Algolia failure is logged and returns empty lists. With `strict` it throws AlgoliaUnavailableError instead, so a caller that caches its output
  * can tell "upstream failed" apart from "no records for this date".
  */
 export async function searchAllIndices(
