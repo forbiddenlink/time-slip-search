@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.15](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.14...v1.3.15) (2026-12-27)
+
+
+### Bug Fixes
+
+* **search:** say when search is down instead of claiming a date has no records ([#218](https://github.com/forbiddenlink/time-slip-search/issues/218)) ([892eff4](https://github.com/forbiddenlink/time-slip-search/commit/892eff46375e376c248fb2c627c6e7af88d5a255))
+
 ## [1.3.14](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.13...v1.3.14) (2026-12-24)
 
 
