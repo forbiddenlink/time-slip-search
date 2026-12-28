@@ -46,25 +46,25 @@ export default async function ContactPage() {
         <InfoPanel>
         <header className="space-y-3">
           <h1 className="font-display text-4xl md:text-5xl tracking-tight">Contact</h1>
-          <p className="text-aged-cream/75">
+          <p className="text-ink/80">
             Questions, bug reports, and partnership inquiries are welcome.
           </p>
-          <p className="text-sm text-aged-cream/70 led-text tracking-wide">
+          <p className="text-sm text-ink/80 led-text tracking-wide">
             By Elizabeth Stein · Published <time dateTime={publishedDate}>January 15, 2026</time> · Updated <time dateTime={modifiedDate}>February 7, 2026</time>
           </p>
         </header>
 
-        <section className="space-y-4 text-aged-cream/80 leading-relaxed">
+        <section className="space-y-4 text-ink/80 leading-relaxed">
           <p>
             For support, feedback, or corrections to historical data, email us at{' '}
-            <a className="underline hover:text-white" href="mailto:purplegumdropz@gmail.com">
+            <a className="underline hover:decoration-2" href="mailto:purplegumdropz@gmail.com">
               purplegumdropz@gmail.com
             </a>
             . Please include the date you searched and a short description of what you expected to see.
           </p>
           <p>
             You can also follow project updates and open issues through the public repository at{' '}
-            <a className="underline hover:text-white" href="https://github.com/forbiddenlink/TimeSlipSearch" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://github.com/forbiddenlink/TimeSlipSearch" target="_blank" rel="noopener noreferrer">
               github.com/forbiddenlink/TimeSlipSearch
             </a>
             .
@@ -80,7 +80,7 @@ export default async function ContactPage() {
           </p>
           <p>
             Security disclosures can be sent by email and should include a clear reproduction path, impacted endpoint or page, and potential severity. We follow a coordinated disclosure approach and appreciate responsible reporting. You can also review standard disclosure guidance from{' '}
-            <a className="underline hover:text-white" href="https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">
               OWASP
             </a>{' '}
             before submitting.
@@ -97,9 +97,9 @@ export default async function ContactPage() {
         </section>
 
         <footer className="flex gap-5 text-sm led-text tracking-wider">
-          <Link href="/" className="hover:text-white transition-colors">HOME</Link>
-          <Link href="/about" className="hover:text-white transition-colors">ABOUT</Link>
-          <Link href="/privacy-policy" className="hover:text-white transition-colors">PRIVACY POLICY</Link>
+          <Link href="/" className="underline-offset-4 hover:underline">HOME</Link>
+          <Link href="/about" className="underline-offset-4 hover:underline">ABOUT</Link>
+          <Link href="/privacy-policy" className="underline-offset-4 hover:underline">PRIVACY POLICY</Link>
         </footer>
         </InfoPanel>
       </div>

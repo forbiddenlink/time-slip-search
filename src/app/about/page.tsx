@@ -47,15 +47,15 @@ export default async function AboutPage() {
         <InfoPanel>
         <header className="space-y-3">
           <h1 className="font-display text-4xl md:text-5xl tracking-tight">About TimeSlipSearch</h1>
-          <p className="text-aged-cream/75">
+          <p className="text-ink/80">
             TimeSlipSearch is a date-first cultural search experience that helps you explore what the world looked like on a specific day between 1958 and 2020.
           </p>
-          <p className="text-sm text-aged-cream/70 led-text tracking-wide">
+          <p className="text-sm text-ink/80 led-text tracking-wide">
             By Elizabeth Stein · Published <time dateTime={publishedDate}>January 15, 2026</time> · Updated <time dateTime={modifiedDate}>February 7, 2026</time>
           </p>
         </header>
 
-        <section className="space-y-4 text-aged-cream/80 leading-relaxed">
+        <section className="space-y-4 text-ink/80 leading-relaxed">
           <p>
             The goal is simple: enter a date and get a useful historical snapshot in seconds. For each query, the app combines chart data, movie releases, historical price context, and notable events into one response. This makes it easier to compare life across eras and revisit the cultural context around personal milestones.
           </p>
@@ -70,11 +70,11 @@ export default async function AboutPage() {
           </p>
           <p>
             If you are curious about how this kind of timeline data is commonly structured, documentation from{' '}
-            <a className="underline hover:text-white" href="https://developer.themoviedb.org/docs" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://developer.themoviedb.org/docs" target="_blank" rel="noopener noreferrer">
               The Movie Database API
             </a>{' '}
             and the{' '}
-            <a className="underline hover:text-white" href="https://fred.stlouisfed.org/docs/api/fred/" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://fred.stlouisfed.org/docs/api/fred/" target="_blank" rel="noopener noreferrer">
               FRED API
             </a>{' '}
             are useful references. TimeSlipSearch builds a user-facing layer over these raw historical inputs so people can explore dates naturally.
@@ -85,9 +85,9 @@ export default async function AboutPage() {
         </section>
 
         <footer className="flex gap-5 text-sm led-text tracking-wider">
-          <Link href="/" className="hover:text-white transition-colors">HOME</Link>
-          <Link href="/contact" className="hover:text-white transition-colors">CONTACT</Link>
-          <Link href="/privacy-policy" className="hover:text-white transition-colors">PRIVACY POLICY</Link>
+          <Link href="/" className="underline-offset-4 hover:underline">HOME</Link>
+          <Link href="/contact" className="underline-offset-4 hover:underline">CONTACT</Link>
+          <Link href="/privacy-policy" className="underline-offset-4 hover:underline">PRIVACY POLICY</Link>
         </footer>
         </InfoPanel>
       </div>

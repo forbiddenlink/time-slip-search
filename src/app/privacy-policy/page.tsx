@@ -47,13 +47,13 @@ export default async function PrivacyPolicyPage() {
         <InfoPanel>
         <header className="space-y-3">
           <h1 className="font-display text-4xl md:text-5xl tracking-tight">Privacy Policy</h1>
-          <p className="text-aged-cream/75">Effective date: {effectiveDate}</p>
-          <p className="text-sm text-aged-cream/70 led-text tracking-wide">
+          <p className="text-ink/80">Effective date: {effectiveDate}</p>
+          <p className="text-sm text-ink/80 led-text tracking-wide">
             By Elizabeth Stein · Published <time dateTime={publishedDate}>January 15, 2026</time> · Updated <time dateTime={modifiedDate}>February 7, 2026</time>
           </p>
         </header>
 
-        <section className="space-y-4 text-aged-cream/80 leading-relaxed">
+        <section className="space-y-4 text-ink/80 leading-relaxed">
           <p>
             TimeSlipSearch is designed to let you explore historical dates and cultural context. We collect minimal information needed to operate the service, improve relevance, and keep the product stable.
           </p>
@@ -71,18 +71,18 @@ export default async function PrivacyPolicyPage() {
           </p>
           <p>
             You can request deletion of data associated with your messages through the{' '}
-            <Link className="underline hover:text-white" href="/contact">
+            <Link className="underline hover:decoration-2" href="/contact">
               contact page
             </Link>
             . We will review and handle valid requests in line with applicable law, including CCPA and GDPR requirements where relevant.
           </p>
           <p>
             For additional background on privacy rights and legal standards, refer to public regulatory resources such as the{' '}
-            <a className="underline hover:text-white" href="https://oag.ca.gov/privacy/ccpa" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://oag.ca.gov/privacy/ccpa" target="_blank" rel="noopener noreferrer">
               California CCPA guidance
             </a>{' '}
             and the{' '}
-            <a className="underline hover:text-white" href="https://commission.europa.eu/law/law-topic/data-protection_en" target="_blank" rel="noopener noreferrer">
+            <a className="underline hover:decoration-2" href="https://commission.europa.eu/law/law-topic/data-protection_en" target="_blank" rel="noopener noreferrer">
               European Commission GDPR overview
             </a>
             .
@@ -96,10 +96,10 @@ export default async function PrivacyPolicyPage() {
         </section>
 
         <footer className="flex gap-5 text-sm led-text tracking-wider">
-          <Link href="/" className="hover:text-white transition-colors">HOME</Link>
-          <Link href="/about" className="hover:text-white transition-colors">ABOUT</Link>
-          <Link href="/contact" className="hover:text-white transition-colors">CONTACT</Link>
-          <Link href="/privacy-policy" className="hover:text-white transition-colors">PRIVACY POLICY</Link>
+          <Link href="/" className="underline-offset-4 hover:underline">HOME</Link>
+          <Link href="/about" className="underline-offset-4 hover:underline">ABOUT</Link>
+          <Link href="/contact" className="underline-offset-4 hover:underline">CONTACT</Link>
+          <Link href="/privacy-policy" className="underline-offset-4 hover:underline">PRIVACY POLICY</Link>
         </footer>
         </InfoPanel>
       </div>
