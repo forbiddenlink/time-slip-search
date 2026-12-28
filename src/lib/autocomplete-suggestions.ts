@@ -85,8 +85,9 @@ export function getAutocompleteSuggestions(
     ...DATE_PATTERNS,
   ]
   
-  // Filter suggestions based on query
+  // Filter suggestions based on query. One that repeats what is already typed adds nothing.
   const filtered = allSuggestions.filter(suggestion => {
+    if (suggestion.text.toLowerCase() === normalizedQuery) return false
     const textMatch = suggestion.text.toLowerCase().includes(normalizedQuery)
     const descMatch = suggestion.description?.toLowerCase().includes(normalizedQuery)
     return textMatch || descMatch
@@ -94,7 +95,10 @@ export function getAutocompleteSuggestions(
   
   // Add recent searches that match
   const matchingRecent = recentSearches
-    .filter(search => search.toLowerCase().includes(normalizedQuery))
+    .filter(search => {
+      const text = search.toLowerCase().trim()
+      return text !== normalizedQuery && text.includes(normalizedQuery)
+    })
     .map(search => ({ text: search, category: 'date' as const, description: 'Recent search' }))
   
   // Combine and deduplicate

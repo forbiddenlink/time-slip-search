@@ -70,11 +70,12 @@ export function SearchAutocomplete({ query, onSelect, isVisible, onClose }: Read
   return (
     <div
       ref={containerRef}
-      className="absolute z-50 mt-2 w-full overflow-hidden border-2 border-ink bg-newsprint text-ink"
+      className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden border-2 border-ink bg-newsprint text-ink"
     >
       <div className="max-h-[400px] overflow-y-auto">
         {suggestions.map((suggestion, index) => (
           <button
+            type="button"
             key={`${suggestion.category}-${suggestion.text}-${index}`}
             onClick={() => onSelect(suggestion.text)}
             onMouseEnter={() => setSelectedIndex(index)}
@@ -111,7 +112,7 @@ export function SearchAutocomplete({ query, onSelect, isVisible, onClose }: Read
           Arrows to move, Enter to pick, Esc to close
         </span>
         <span className="ed-label text-faded">
-          {suggestions.length} suggestions
+          {suggestions.length} {suggestions.length === 1 ? 'suggestion' : 'suggestions'}
         </span>
       </div>
     </div>

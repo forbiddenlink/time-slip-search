@@ -449,8 +449,9 @@ function HomeContent() {
 
           <form id="date-search" onSubmit={handleSubmit} className="px-5 pb-6 pt-6 md:px-10 md:pb-8">
             <label htmlFor="date-input" className="ed-label text-faded">Edition for</label>
-            <div className="mt-1 flex flex-col gap-4 md:flex-row md:items-end">
-              <div className="relative flex-1">
+            {/* On a phone the list opens under the submit button, so it never covers it. */}
+            <div className="relative mt-1 flex flex-col gap-4 md:static md:flex-row md:items-end">
+              <div className="flex-1 md:relative">
                 <input
                   id="date-input"
                   type="text"
