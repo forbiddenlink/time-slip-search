@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.16](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.15...v1.3.16) (2026-12-28)
+
+
+### Bug Fixes
+
+* keep date suggestions off the search button on phones ([#220](https://github.com/forbiddenlink/time-slip-search/issues/220)) ([c181413](https://github.com/forbiddenlink/time-slip-search/commit/c1814137a6bf048da30abebcc648c610abdda216))
+* make the about, contact and privacy text readable ([#222](https://github.com/forbiddenlink/time-slip-search/issues/222)) ([bdbbb29](https://github.com/forbiddenlink/time-slip-search/commit/bdbbb297f3df51fbec7626ae92c1f3eb41061b64))
+
 ## [1.3.15](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.14...v1.3.15) (2026-12-27)
 
 
