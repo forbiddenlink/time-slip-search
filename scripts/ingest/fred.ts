@@ -25,32 +25,33 @@ const SERIES = {
   MINIMUM_WAGE: 'FEDMINNFRWG', // Federal Minimum Wage
 }
 
-// Historical minimum wage data (FRED only has recent data)
-const MINIMUM_WAGE_HISTORY: Record<number, number> = {
-  1938: 0.25,
-  1939: 0.3,
-  1945: 0.4,
-  1950: 0.75,
-  1956: 1.0,
-  1961: 1.15,
-  1963: 1.25,
-  1967: 1.4,
-  1968: 1.6,
-  1974: 2.0,
-  1975: 2.1,
-  1976: 2.3,
-  1978: 2.65,
-  1979: 2.9,
-  1980: 3.1,
-  1981: 3.35,
-  1990: 3.8,
-  1991: 4.25,
-  1996: 4.75,
-  1997: 5.15,
-  2007: 5.85,
-  2008: 6.55,
-  2009: 7.25,
-}
+// Federal minimum wage by effective date (FRED only has recent data).
+// Source: https://www.dol.gov/agencies/whd/minimum-wage/history/chart
+const MINIMUM_WAGE_CHANGES: ReadonlyArray<readonly [effective: string, wage: number]> = [
+  ['1938-10-24', 0.25],
+  ['1939-10-24', 0.3],
+  ['1945-10-24', 0.4],
+  ['1950-01-25', 0.75],
+  ['1956-03-01', 1.0],
+  ['1961-09-03', 1.15],
+  ['1963-09-03', 1.25],
+  ['1967-02-01', 1.4],
+  ['1968-02-01', 1.6],
+  ['1974-05-01', 2.0],
+  ['1975-01-01', 2.1],
+  ['1976-01-01', 2.3],
+  ['1978-01-01', 2.65],
+  ['1979-01-01', 2.9],
+  ['1980-01-01', 3.1],
+  ['1981-01-01', 3.35],
+  ['1990-04-01', 3.8],
+  ['1991-04-01', 4.25],
+  ['1996-10-01', 4.75],
+  ['1997-09-01', 5.15],
+  ['2007-07-24', 5.85],
+  ['2008-07-24', 6.55],
+  ['2009-07-24', 7.25],
+]
 
 // Historical movie ticket prices (approximate averages)
 const MOVIE_TICKET_PRICES: Record<number, number> = {
@@ -142,21 +143,10 @@ function getMonthName(month: number): string {
   return months[month - 1] || 'Unknown'
 }
 
-function getMinimumWage(year: number): number | null {
-  const years = Object.keys(MINIMUM_WAGE_HISTORY)
-    .map(Number)
-    .sort((a, b) => a - b)
-  let wage: number | null = null
-
-  for (const y of years) {
-    if (y <= year) {
-      wage = MINIMUM_WAGE_HISTORY[y] ?? null
-    } else {
-      break
-    }
-  }
-
-  return wage
+/** Wage in force on the 15th, so a month counts as changed when most of it was. */
+function getMinimumWage(year: number, month: number): number | null {
+  const midMonth = `${year}-${String(month).padStart(2, '0')}-15`
+  return MINIMUM_WAGE_CHANGES.findLast(([effective]) => effective <= midMonth)?.[1] ?? null
 }
 
 function getMovieTicketPrice(year: number): number | null {
@@ -325,7 +315,7 @@ async function main() {
       const gasPrice = getGasPrice(year, fredGas)
 
       const cpi = cpiData.get(key) ?? null
-      const minWage = getMinimumWage(year)
+      const minWage = getMinimumWage(year, month)
       const movieTicket = getMovieTicketPrice(year)
 
       // Skip if we have no data for this month

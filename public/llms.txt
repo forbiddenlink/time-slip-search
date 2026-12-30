@@ -2,7 +2,7 @@
 
 > TimeSlipSearch is a conversational cultural time machine: search any date from 1958 to 2020 and see the number one song, popular movies, historical prices, and major events from that day.
 
-Type a date, a birthday, or a loose phrase like "summer of 69" and TimeSlipSearch assembles a cultural snapshot of that moment: the Billboard number one song, what was in theaters, what gas and minimum wage cost, and what made the news. It uses a retro VHS/CRT-styled interface and a natural-language date parser. Historical data is indexed in Algolia. TimeSlipSearch won the Algolia Agent Studio Challenge.
+Type a date, a birthday, or a loose phrase like "summer of 69" and TimeSlipSearch assembles a cultural snapshot of that moment: the Billboard number one song, movies released around then, what gas and minimum wage cost, and what made the news. It uses a retro VHS/CRT-styled interface and a natural-language date parser. Historical data is indexed in Algolia. TimeSlipSearch won the Algolia Agent Studio Challenge.
 
 ## Main pages
 
@@ -13,7 +13,7 @@ Type a date, a birthday, or a loose phrase like "summer of 69" and TimeSlipSearc
 
 ## Date pages
 
-Every day from 1958-01-01 to 2020-12-31 has a page at `/date/YYYY-MM-DD` (for example [1985-07-13](https://timeslipsearch.vercel.app/date/1985-07-13)) showing the top songs (Billboard Hot 100 for that week), movies, price context, and notable events for that date. All of them are listed in the [sitemap](https://timeslipsearch.vercel.app/sitemap.xml).
+Every day from 1958-01-01 to 2020-12-31 has a page at `/date/YYYY-MM-DD` (for example [1985-07-13](https://timeslipsearch.vercel.app/date/1985-07-13)) showing the top songs (Billboard Hot 100 for that week; the chart starts in August 1958), movies, price context, and notable events for that date. All of them are listed in the [sitemap](https://timeslipsearch.vercel.app/sitemap.xml).
 
 ## Data sources
 
