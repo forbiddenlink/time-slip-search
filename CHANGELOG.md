@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.17](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.16...v1.3.17) (2026-12-30)
+
+
+### Bug Fixes
+
+* date minimum wage changes and movie wording correctly ([#223](https://github.com/forbiddenlink/time-slip-search/issues/223)) ([999c05f](https://github.com/forbiddenlink/time-slip-search/commit/999c05f04dd6ad86645f1917ca11d82b814bcf4f))
+
 ## [1.3.16](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.15...v1.3.16) (2026-12-28)
 
 
