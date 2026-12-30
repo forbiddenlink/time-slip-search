@@ -198,7 +198,7 @@ export default async function DatePage({ params }: PageProps) {
 
           {results.movies.length > 0 && (
             <section className="mt-8" aria-labelledby="movies-heading">
-              <h2 id="movies-heading" className="font-display text-2xl italic">Movies in theaters</h2>
+              <h2 id="movies-heading" className="font-display text-2xl italic">Movies released around then</h2>
               <ul className="mt-3 space-y-3 font-body text-lg">
                 {results.movies.map((m) => (
                   <li key={m.objectID}>
