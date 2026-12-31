@@ -205,8 +205,11 @@ export async function POST(request: NextRequest) {
       }
     })
   } catch (error) {
-    // searchAllIndices already logged the cause, once per cooldown.
-    if (error instanceof AlgoliaUnavailableError) {
+    // searchAllIndices already logged the cause, once per cooldown. Missing credentials arrive wrapped
+    // in the same error, and retrying cannot fix them, so they are answered further down.
+    const cause = error instanceof AlgoliaUnavailableError ? error.cause : error
+    const unconfigured = cause instanceof Error && cause.message.includes('credentials')
+    if (error instanceof AlgoliaUnavailableError && !unconfigured) {
       return NextResponse.json<ChatResponse>({
         response: 'Search is temporarily unavailable, so I cannot look up that date right now. Please try again in a little while.',
         error: 'Search unavailable'
@@ -216,7 +219,7 @@ export async function POST(request: NextRequest) {
     console.error('Chat API error:', error)
 
     // Check if it's an Algolia credentials error
-    if (error instanceof Error && error.message.includes('credentials')) {
+    if (unconfigured) {
       return NextResponse.json<ChatResponse>({
         response: "I'm not fully set up yet. Please configure Algolia credentials in .env.local to enable search.",
         error: 'Configuration required'

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getYearDensity } from '@/lib/algolia'
 
-// Read-only aggregate; safe to cache aggressively. Facet counts change only on re-ingest.
-export const revalidate = 3600 // 1 hour
+// Facet counts change only on re-ingest, so the CDN caches each success (headers below).
+// No route cache: a failed revalidation would store the 503 there for an hour.
+export const dynamic = 'force-dynamic'
 
 export interface TimelineDensityResponse {
   density: Record<number, number>
