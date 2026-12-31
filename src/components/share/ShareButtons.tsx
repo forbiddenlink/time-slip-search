@@ -151,7 +151,7 @@ export function ShareButtons({ dateDisplay, year, results, onCompare, onRandom }
                     Discover your musical time capsule at
                   </div>
                   <div className="text-phosphor-teal text-lg font-display mt-1">
-                    TimeSlipSearch.com
+                    timeslipsearch.vercel.app
                   </div>
                 </div>
               </div>
