@@ -57,15 +57,15 @@ export default async function ContactPage() {
         <section className="space-y-4 text-ink/80 leading-relaxed">
           <p>
             For support, feedback, or corrections to historical data, email us at{' '}
-            <a className="underline hover:decoration-2" href="mailto:purplegumdropz@gmail.com">
-              purplegumdropz@gmail.com
+            <a className="underline hover:decoration-2" href="mailto:timeslip@elizabethannstein.com">
+              timeslip@elizabethannstein.com
             </a>
             . Please include the date you searched and a short description of what you expected to see.
           </p>
           <p>
             You can also follow project updates and open issues through the public repository at{' '}
-            <a className="underline hover:decoration-2" href="https://github.com/forbiddenlink/TimeSlipSearch" target="_blank" rel="noopener noreferrer">
-              github.com/forbiddenlink/TimeSlipSearch
+            <a className="underline hover:decoration-2" href="https://github.com/forbiddenlink/time-slip-search" target="_blank" rel="noopener noreferrer">
+              github.com/forbiddenlink/time-slip-search
             </a>
             .
           </p>
