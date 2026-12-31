@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.18](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.17...v1.3.18) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** serve fresh density counts and report missing AI keys ([#228](https://github.com/forbiddenlink/time-slip-search/issues/228)) ([f98be09](https://github.com/forbiddenlink/time-slip-search/commit/f98be091f0237b7bdb429a95c3ab3ba9397017b3))
+* correct the contact address, GitHub link and share-card domain ([#227](https://github.com/forbiddenlink/time-slip-search/issues/227)) ([6b07729](https://github.com/forbiddenlink/time-slip-search/commit/6b07729075e49afcab766456dff6f44e9202bf52))
+* **deps:** raise glob, js-yaml, ws to patched versions ([#225](https://github.com/forbiddenlink/time-slip-search/issues/225)) ([81a3ec8](https://github.com/forbiddenlink/time-slip-search/commit/81a3ec89d00e8a7a23e981edbf7d1a28681eeeae))
+
 ## [1.3.17](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.16...v1.3.17) (2026-12-30)
 
 
