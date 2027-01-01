@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.19](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.18...v1.3.19) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update non-major (automerge) ([#229](https://github.com/forbiddenlink/time-slip-search/issues/229)) ([536b869](https://github.com/forbiddenlink/time-slip-search/commit/536b869e55208584c85e73e3dc8bd549cd3ad24a))
+
 ## [1.3.18](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.17...v1.3.18) (2026-12-31)
 
 
