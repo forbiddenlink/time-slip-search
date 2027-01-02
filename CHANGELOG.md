@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.21](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.20...v1.3.21) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** raise the glob floor to the patched major ([#234](https://github.com/forbiddenlink/time-slip-search/issues/234)) ([be52e65](https://github.com/forbiddenlink/time-slip-search/commit/be52e657a6553909f1bb72fcabd72bc22d6b8554))
+
 ## [1.3.20](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.19...v1.3.20) (2027-01-02)
 
 
