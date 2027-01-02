@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.20](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.19...v1.3.20) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** raise the minimatch security floors ([#232](https://github.com/forbiddenlink/time-slip-search/issues/232)) ([ba1b015](https://github.com/forbiddenlink/time-slip-search/commit/ba1b015285f5ef9b03fcc58353c41d6e0e452d88))
+
 ## [1.3.19](https://github.com/forbiddenlink/time-slip-search/compare/v1.3.18...v1.3.19) (2027-01-01)
 
 
